@@ -19,6 +19,7 @@ The classifications are intentionally conservative. No property is marked **prog
 | JioHotstar OTT | Publisher ad formats and platform audience evidence exist | Current India ad-addressable reach, app-ads seller lines, rate card and delivery proof |
 | JioHotstar CTV | Publisher media kit reports historical CTV MAU and CTV formats | Refresh Feb 2025 metrics; CTV bundle and India seller path |
 | ZEE5 OTT | Ads Manager and ad formats are documented | App-ads authorization, India app audience and current media kit |
+| ZEE5 CTV | CTV ad formats and Ads Manager route are documented | CTV bundle, device-level reach, eligible impressions, app-ads and CTV quote |
 | Samsung TV Plus | Samsung controls advertising; global app-ads file observed | Map India app/bundle and regional seller declarations |
 | Moneycontrol | Official formats, CPD/CPM/CPC and sales contact | Reconcile audience claims and verify current seller path/rate card |
 | Cricbuzz | Official ad enquiry route confirmed | Obtain media kit and fresh ads.txt/sellers.json/schain |
@@ -37,7 +38,6 @@ All eleven are outreach priorities, not approved inventory.
 | Sun NXT | Official app identity and first-party contact route | Whether India inventory is ad-supported and commercially sold |
 | TCL Channel | App listing declares ads; 50M+ cumulative downloads | India CTV MAU, seller authorization and delivery |
 | Xiaomi TV+ | Xiaomi advertising platform exists | Explicit confirmation that TV+ India CTV inventory is monetized |
-| ZEE5 CTV | CTV ad formats and sales platform evidence | CTV bundle, device-level reach and app-ads |
 | Navbharat Times | Publisher identity and recent seller-file change signals | Live file, sellers.json and schain reconciliation |
 | Live Hindustan | HT Group sales route | Property-specific inventory, reach and rate card |
 
