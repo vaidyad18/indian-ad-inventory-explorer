@@ -122,3 +122,10 @@ The repository now includes a schain intake template, a validation protocol and 
 - [Schain validation protocol](phase3_schain_validation_protocol.md)
 - [Sample intake template](../data/supply_chain_audit/schain_sample_intake_template.jsonl)
 - [Schain audit script](../scripts/audit_schain.py)
+
+
+## OTT/CTV app identity review (16 December 2026)
+
+Official Google Play listings now establish Android package IDs for JioHotstar (`in.startv.hotstar`), ZEE5 (`com.graymatrix.did`), Samsung TV Plus Android (`com.samsung.android.tvplus`) and Aaj Tak Live TV (`in.AajTak.headlines`). These are Android app identifiers only. They must not be assumed to represent Android TV, Google TV or Samsung Tizen CTV inventory. Samsung's own India support material and its response in TRAI's consultation establish the TV Plus/Tizen service context, but the reviewed evidence does not provide a definitive India Tizen bundle identifier for app-ads mapping.
+
+The app identity review records official listing links, developer names, scope limitations and the exact questions to ask before checking app-ads.txt. Android app identity does not establish the developer-domain mapping, seller authorization, India eligibility, schain or monetizable impressions. See [OTT/CTV app identity review](phase3_ott_ctv_app_identity_review_2026-12-16.md).
