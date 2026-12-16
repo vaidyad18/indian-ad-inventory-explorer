@@ -145,3 +145,8 @@ See [OTT/CTV app identity review](phase3_ott_ctv_app_identity_review_2026-12-16.
 A separate app-ads.txt audit utility and explicit input map have been added for three Android mobile apps: JioHotstar, ZEE5 and Aaj Tak News – AajTak Live TV. The input records the Android package, developer domain and evidence basis separately. The script fetches only these listed HTTPS endpoints, stores snapshots, parses valid DIRECT/RESELLER declarations and records fetch failures separately from successful responses with no valid seller lines.
 
 This is intentionally not a CTV audit: Samsung Tizen, Android TV and Google TV app identifiers must be confirmed by the relevant platform owner before their endpoints are added. The utility does not reconcile sellers.json or establish India eligibility, bid-request routing, delivery or commercial rights. See [app-ads audit procedure](phase3_app_ads_audit_procedure.md), [endpoint input map](../data/supply_chain_audit/app_ads_endpoints.csv) and [audit script](../scripts/audit_app_ads.py). Parser tests are included in `tests/test_app_ads_audit.py`; they have not been represented as executed in this hosted repository session.
+
+
+## App-ads seller reconciliation enhancement
+
+The app-ads audit utility now fetches each declared ad system's sellers.json and reconciles each app-ads seller ID. It preserves four distinct outcomes: unique match, ID not found, duplicate seller ID and sellers.json unavailable. Seller snapshots are retained for review. A match is a public-file identity check only, not proof of India eligibility, contractual authorization, app/bundle mapping or transaction routing. Additional parser tests cover sellers.json indexing and duplicate IDs; execution is not claimed in this hosted repository session.
