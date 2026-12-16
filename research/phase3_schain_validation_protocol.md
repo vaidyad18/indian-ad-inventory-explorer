@@ -21,7 +21,7 @@ Do not request personal data, user IDs, IP addresses, device IDs, bid prices or 
 
 1. Locate `schain` at each impression's `imp[].ext.schain`.
 2. Check `ver=1.0`, `complete=1`, a non-empty `nodes` array, and required node fields `asi`, `sid`, `hp`.
-3. Compare each (asi, sid) pair to the exact property's declaration file. For web, use the ads.txt seller reconciliation CSV. For Android app inventory, use `app_ads_seller_declarations.csv` and include both `environment` and `app_identifier` in the sample. The validator requires an exact property + environment + app identifier match and will not fall back to another environment.
+3. Confirm that an exact declaration scope exists before comparing seller pairs. A missing property or app scope must be reported as `scope_not_found`, not as a list of undeclared sellers. Compare each (asi, sid) pair only after scope is established. For web, use the ads.txt seller reconciliation CSV. For Android app inventory, use `app_ads_seller_declarations.csv` and include both `environment` and `app_identifier` in the sample. The validator requires an exact property + environment + app identifier match and will not fall back to another environment.
 4. Keep results per impression and per property. Do not merge different publishers, app bundles, formats, geographies or SSP routes.
 5. Escalate any undeclared node, incomplete chain, missing field, unsupported version or absent sample to the DSP/SSP and publisher for written explanation.
 
@@ -50,6 +50,6 @@ A blank sample template is available at `data/supply_chain_audit/schain_sample_i
 - `incomplete_chain`: `complete=0`; the path is explicitly incomplete and cannot be treated as a full chain.
 - `invalid_or_incomplete_sample`: required structure or node fields are missing/invalid.
 - `schain_missing`: no schain was supplied for an impression.
-- `invalid_json`: sample line could not be parsed.
+- `scope_not_found`: no matching property/declaration scope exists, or app identity is incomplete. This is not evidence that individual sellers are undeclared.\n- `invalid_json`: sample line could not be parsed.
 
 No status by itself approves inventory. Programmatic activation remains blocked until the complete transaction path, India eligibility, publisher rights, commercial terms and delivery-quality evidence are independently established.
