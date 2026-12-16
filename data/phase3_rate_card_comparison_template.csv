@@ -1,4 +1,4 @@
-property,inventory_scope,quote_source,quote_received_date,quote_valid_until,rate_model,quoted_rate,currency,gross_or_net,tax_rate_percent,minimum_commitment,guaranteed_impressions,expected_impressions,clicks_or_ctr_percent,completed_video_views,format,video_duration_seconds,targeting_surcharge,device,geography,deal_type,ssp_or_exchange,ads_txt_or_app_ads_url,seller_ids,sellers_json_checked,schain_checked,measurement_vendor,viewability_or_completion_standard,ivt_filtering,make_good_terms,source_document,evidence_notes
+property,inventory_scope,quote_source,quote_received_date,quote_valid_until,rate_model,quoted_rate,currency,gross_or_net,tax_rate_percent,minimum_commitment,guaranteed_impressions,expected_impressions,ctr_percent,completed_video_views,format,video_duration_seconds,targeting_surcharge,device,geography,deal_type,ssp_or_exchange,ads_txt_or_app_ads_url,seller_ids,sellers_json_checked,schain_checked,measurement_vendor,viewability_or_completion_standard,ivt_filtering,make_good_terms,source_document,evidence_notes
 JioHotstar OTT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 JioHotstar CTV,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ZEE5 OTT,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
