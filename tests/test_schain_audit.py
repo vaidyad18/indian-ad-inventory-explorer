@@ -148,5 +148,25 @@ class SchainAuditTests(unittest.TestCase):
         self.assertEqual(status, "scope_not_found")
 
 
+    def test_valid_website_sample_metadata(self):
+        sample = {"property": "Moneycontrol", "received_at_utc": "2026-12-16T00:00:00Z", "source_ssp": "Example SSP", "inventory_domain": "moneycontrol.com", "format": "display", "device": "web", "geo": "IN", "bid_request": {"imp": []}}
+        self.assertEqual(audit_schain.validate_sample_metadata(sample), [])
+
+    def test_app_sample_requires_environment_and_identifier(self):
+        sample = {"property": "JioHotstar", "received_at_utc": "2026-12-16T00:00:00Z", "source_ssp": "Example SSP", "inventory_domain": "hotstar.com", "format": "video", "device": "mobile_app", "geo": "IN", "bid_request": {"imp": []}}
+        errors = audit_schain.validate_sample_metadata(sample)
+        self.assertIn("missing_environment", errors)
+        self.assertIn("missing_app_identifier", errors)
+
+    def test_timezone_and_geo_are_validated(self):
+        sample = {"property": "Moneycontrol", "received_at_utc": "2026-12-16T00:00:00", "source_ssp": "Example SSP", "inventory_domain": "moneycontrol.com", "format": "display", "device": "web", "geo": "India", "bid_request": {"imp": []}}
+        errors = audit_schain.validate_sample_metadata(sample)
+        self.assertIn("received_at_utc_missing_timezone", errors)
+        self.assertIn("geo_must_be_iso_alpha2", errors)
+
+    def test_bid_request_must_be_object(self):
+        sample = {"property": "Moneycontrol", "received_at_utc": "2026-12-16T00:00:00Z", "source_ssp": "Example SSP", "inventory_domain": "moneycontrol.com", "format": "display", "device": "web", "geo": "IN", "bid_request": []}
+        self.assertIn("bid_request_must_be_object", audit_schain.validate_sample_metadata(sample))
+
 if __name__ == "__main__":
     unittest.main()
