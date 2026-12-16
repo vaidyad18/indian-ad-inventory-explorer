@@ -62,7 +62,7 @@ def build_report(rows, generated_at=None):
         "- incomplete_chain, invalid_or_incomplete_sample, sample_metadata_invalid, schain_missing and invalid_json require corrected or additional evidence.",
         "- Validate sellers.json identity, India targeting, publisher rights, commercial terms and delivery quality separately before any buying decision.",
         "", "## Evidence limitations", "",
-        "This report summarizes only the rows supplied in the schain reconciliation CSV. It does not independently authenticate production bid requests, verify timestamps or geography, resolve seller legal entities, or establish contractual rights. Source SSP is not carried into the current reconciliation output, so the SSP breakdown will appear as not present unless that field is added to the input CSV.",
+        "This report summarizes only the rows supplied in the schain reconciliation CSV. It does not independently authenticate production bid requests, verify timestamps or geography, resolve seller legal entities, or establish contractual rights. The current reconciliation output preserves the source SSP label supplied with each sample. SSP labels are reported as provided and are not independently verified.",
         ""
     ])
     return "\n".join(lines)
