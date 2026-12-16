@@ -150,3 +150,14 @@ This is intentionally not a CTV audit: Samsung Tizen, Android TV and Google TV a
 ## App-ads seller reconciliation enhancement
 
 The app-ads audit utility now fetches each declared ad system's sellers.json and reconciles each app-ads seller ID. It preserves four distinct outcomes: unique match, ID not found, duplicate seller ID and sellers.json unavailable. Seller snapshots are retained for review. A match is a public-file identity check only, not proof of India eligibility, contractual authorization, app/bundle mapping or transaction routing. Additional parser tests cover sellers.json indexing and duplicate IDs; execution is not claimed in this hosted repository session.
+
+
+## Android app-ads.txt audit results (16 December 2026, 19:23 UTC)
+
+A local run of `python scripts/audit_app_ads.py` attempted the three explicitly mapped Android mobile app endpoints. JioHotstar (`in.startv.hotstar`, `hotstar.com`) returned HTTP 200 and yielded 1,077 valid seller declarations (319 DIRECT and 758 RESELLER). Aaj Tak News – AajTak Live TV (`com.aajtak.tv`, `aajtak.in`) returned HTTP 200 and yielded 662 valid declarations (116 DIRECT and 546 RESELLER). ZEE5 (`com.graymatrix.did`, `zee5.com`) returned HTTP 403; no seller declarations were available from that request.
+
+Across the 1,739 declarations from the two fetched files, sellers.json reconciliation reported 1,157 unique seller matches, 328 IDs not found, 228 lookups unavailable and 26 duplicate seller IDs. These are aggregate counts across both fetched apps; the totals must not be interpreted as app-specific match rates. A 403 is an access failure, not evidence that ZEE5 has no app-ads.txt or authorized sellers. A public sellers.json match is not proof of India eligibility, contractual authorization, app-to-inventory mapping or actual transaction routing.
+
+The audited scope is Android mobile only. The Aaj Tak app identifier is a candidate mapping and must still be confirmed against the exact inventory offered; no CTV package/bundle is validated by this run. Raw snapshots were retained locally and were not committed as hundreds of individual files. The committed structured outputs are [app endpoint results](../data/supply_chain_audit/app_ads_endpoint_results.csv), [seller declaration reconciliation](../data/supply_chain_audit/app_ads_seller_declarations.csv), [summary JSON](../data/supply_chain_audit/app_ads_summary.json) and [endpoint input map](../data/supply_chain_audit/app_ads_endpoints.csv).
+
+This audit improves public-file evidence but does not change the activation decision: actual production bid-request schain samples, India-specific eligibility, commercial terms and delivery-quality evidence remain outstanding.
