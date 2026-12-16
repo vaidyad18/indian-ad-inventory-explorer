@@ -1,0 +1,41 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import audit_ads_txt
+
+
+class AdsTxtParsingTests(unittest.TestCase):
+    def test_parse_ads_txt_ignores_comments_and_metadata(self):
+        text = """
+# comment
+example.com, pub-123, DIRECT, f08c47fec0942fa0
+example.net, reseller-7, RESELLER
+owner=publisher.example
+invalid, entry
+example.org, pub-456, UNKNOWN
+"""
+        rows = audit_ads_txt.parse_ads_txt(text)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["seller_id"], "pub-123")
+        self.assertEqual(rows[1]["relationship"], "RESELLER")
+
+    def test_sellers_json_index(self):
+        payload = '{"sellers":[{"seller_id":"abc","name":"Publisher","seller_type":"PUBLISHER"},{"seller_id":"xyz","name":"Reseller","seller_type":"INTERMEDIARY"}]}'
+        index = audit_ads_txt.parse_sellers_json(payload)
+        self.assertEqual(index["abc"][0]["name"], "Publisher")
+
+    def test_seller_json_duplicates_are_preserved(self):
+        payload = '{"sellers":[{"seller_id":"abc","name":"One"},{"seller_id":"abc","name":"Two"}]}'
+        self.assertEqual(len(audit_ads_txt.parse_sellers_json(payload)["abc"]), 2)
+
+    def test_only_https_urls_are_allowed(self):
+        with self.assertRaises(ValueError):
+            audit_ads_txt.safe_https_url("http://example.com/ads.txt")
+
+
+if __name__ == "__main__":
+    unittest.main()
