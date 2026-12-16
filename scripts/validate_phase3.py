@@ -44,13 +44,13 @@ def main():
     require(src_names == reg_names, "final decision register order/names differ from source inventory")
     require(len({r["source_row_number"] for r in register}) == 30, "duplicate/missing source row numbers")
 
+    expected = {"P1": 11, "P2": 6, "P3": 13}
     priorities = Counter(r["priority"] for r in register)
     qualification_priorities = Counter(r["priority"] for r in qualification)
     require(dict(qualification_priorities) == expected, f"qualification priority distribution mismatch: {dict(qualification_priorities)}")
     p1_names = [r["property"] for r in register if r["priority"] == "P1"]
     require([r["property"] for r in contacts] == p1_names, "P1 contacts do not match P1 decision register order")
     require([r["property"] for r in tracker[1:]] == p1_names, "P1 response tracker does not match P1 decision register order")
-    expected = {"P1": 11, "P2": 6, "P3": 13}
     require(dict(priorities) == expected, f"priority distribution mismatch: {dict(priorities)}")
     require(all(r["commercially_qualified"] == "No" for r in register),
             "a property is marked commercially qualified without complete external evidence")
