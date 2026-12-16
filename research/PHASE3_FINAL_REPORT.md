@@ -1,0 +1,104 @@
+# Phase 3 - Final commercial due-diligence report
+
+**Research cut-off:** 16 December 2026  
+**Universe:** 30 source records (10 OTT, 10 CTV, 10 Web)  
+**Repository branch:** `main`  
+**Decision status:** Public-source research and buyer-side prioritization complete; external commercial and live supply-path validation remains open.
+
+## Executive decision
+
+Phase 3 has completed the public-evidence review, property triage, publisher outreach preparation, rate-card normalization framework, revenue scenario model and reproducible data checks.
+
+**No property is commercially qualified for activation yet.** This is the correct result from the evidence available. No publisher has supplied a current property-specific package of India addressable impressions, current written commercial terms, delivery quality evidence and, where programmatic buying is proposed, seller-ID and bid-request supply-chain proof.
+
+The original 30 source CPM and monthly-user values have been preserved. They are not validated market prices or comparable audience measures merely because they appear in the source inventory.
+
+## Final disposition
+
+| Priority / disposition | Rows | Interpretation |
+|---|---:|---|
+| P1 outreach priority | 11 | Strongest public identity, ad-format or publisher sales evidence; still conditional, not approved |
+| P2 conditional investigation | 6 | Potential property, but one or more material identity, monetization, audience or seller-path questions remain |
+| Hold | 7 | Insufficient evidence of India monetizable inventory or commercial route |
+| Exclude / unresolved identity | 6 | Aggregator, device utility, non-publisher layer or unresolved source identity |
+| **Total** | **30** | All original source rows accounted for |
+
+P1 consists of JioHotstar OTT, JioHotstar CTV, ZEE5 OTT, Samsung TV Plus CTV, ZEE5 CTV, Moneycontrol Web, Cricbuzz Web, Hindustan Times Web, Jagran Web, Eenadu Web and Aaj Tak Web.
+
+P2 consists of Aaj Tak Live TV app, Sun NXT, TCL Channel, Xiaomi TV+, Navbharat Times and Live Hindustan.
+
+Hold consists of DramaBox, Viki, Plex, Soda Reels, MovieArk, NewsBytes and LearnCBSE.
+
+Exclude / unresolved consists of JioTV+ OTT, JioTV+ CTV, Jio set-top box, BrowseHere, Fun Drama and Coolita Channel.
+
+The canonical row-level decision register is [`data/phase3_final_decision_register.csv`](../data/phase3_final_decision_register.csv). It records each evidence gate and the next evidence required.
+
+## What the public evidence supports
+
+### OTT and CTV
+
+- JioHotstar's official Ads Manager FAQ documents display Fence Ads and pre-roll/mid-roll video formats, campaign estimates for impressions/reach/eCPM, and that campaign commitment is focused on impressions rather than reach. It supports a real self-serve buying route, but the campaign estimator is not a substitute for an actual delivery report or a guaranteed cross-platform audience. The same FAQ lists `adsmanager.support@jiostar.com` for support. [JioHotstar Ads Manager FAQ](https://ads.hotstar.com/frequently-asked-questions/)
+- ZEE5's official Ads Manager documentation distinguishes video CPM/CPCV and display CPM/CPC, with targeting-related pricing differences. Its published completion-rate claims are publisher statements, not independently audited campaign results. [ZEE5 pricing models](https://adsmanagerhelp.zee5.com/portal/en/kb/articles/what-are-the-pricing-models-available)
+- Samsung's TRAI response supports Samsung's role in controlling TV Plus advertising and describes FAST channel/content-partner revenue-sharing arrangements. The public Samsung app-ads file is multi-region and multi-product; a seller entry cannot be attributed to India TV Plus without mapping the exact bundle and regional declaration. [TRAI consultation document](https://www.trai.gov.in/sites/default/files/2026-04/CP_06042026.pdf)
+- Ormax's 2026 report estimates 664.9M Indian online-video viewers and 206.9M CTV viewers, with a prior-month viewing definition. These are market-level audience-universe estimates, not the reach or ad-addressable audience of any named platform. [Ormax OTT Audience Report 2026](https://www.ormaxmedia.com/stories/the-ormax-ott-audience-report-2026)
+- FICCI-EY's 2026 report includes Samsung Ads-provided 2025 CTV viewing analysis and explicitly notes that the supplied proprietary ACR data was not independently verified by EY. It is contextual market evidence only. [FICCI-EY 2026 report](https://aidcf.com/wp-content/uploads/FICCI-EY-Media-and-Entertainment-Report-2026_reduced.pdf)
+
+### Web publishers
+
+- Moneycontrol officially lists CPD, CPM and CPC buying, high-impact, display, video and native formats across web/mobile/app, and provides `mcsales@nw18.com`. Its current headline and older detailed audience table have different dates/measurement bases. No public numeric publisher rate card was found. [Moneycontrol advertising](https://www.moneycontrol.com/advertise-on-moneycontrol.html)
+- Cricbuzz has an official Advertise With Us enquiry form and office phone, but no numeric public rate card on that page. [Cricbuzz advertising](https://cb-prod-web-lb.cricbuzz.com/info/advertise)
+- HT Group lists display, sponsored content, newsletter sponsorship and programmatic support through Google AdSense and Google Ad Manager. It provides `advertise@hindustantimesgroup.com`. This is group-level evidence; HT.com and LiveHindustan.com still need property-level inventory and audience proof. [HT Group advertising](https://hindustantimesgroup.com/advertise/)
+- Jagran's official page lists desktop and mobile rich-media formats and a web advertising contact. Its self-serve material has audience claims that do not have a consistent metric definition/period in the reviewed pages. [Jagran advertising](https://www.jagran.com/advertise-withus.html) · [Jagran self-serve](https://ads.jagran.com/how-to-use)
+- Eenadu has publisher contacts and historical fixed-price homepage roadblock packages. A fixed package is not CPM unless the publisher provides the relevant guaranteed or delivered impression count.
+- Aaj Tak's FY26 audience claims include multiplatform/social scope. They cannot be read as website-only MAU or added to the app audience.
+
+## Audience and overlap rules
+
+1. Keep MAU, monthly unique visitors, reach, app downloads, streaming minutes and cumulative installs as separate metrics.
+2. Keep web, app, CTV, social and linear-TV scopes separate unless a source documents deduplication.
+3. Do not sum Aaj Tak web/app/social audiences or Zee network reach with ZEE5 platform audience.
+4. Do not multiply CTV MAU by co-viewing factor to claim unique users. Household co-viewing is a different measurement.
+5. Audience scale does not imply sellable ad impressions. Require publisher-reported eligible impressions by device, geography, format and period.
+
+## Supply-chain standard and current limitation
+
+IAB Tech Lab describes ads.txt/app-ads.txt as publisher declarations of authorized sellers. Sellers.json identifies seller entities, and the OpenRTB SupplyChain object exposes the intermediaries in the transaction. These are complementary controls, not interchangeable evidence. [IAB ads.txt/app-ads.txt](https://iabtechlab.com/ads-txt/) · [IAB sellers.json](https://iabtechlab.com/sellers-json/) · [OpenRTB SupplyChain object](https://github.com/InteractiveAdvertisingBureau/openrtb/blob/main/supplychainobject.md)
+
+The Navbharat Times third-party change-monitoring lead (DIRECT/RESELLER relationship changes and seller-file match warnings) requires a current publisher/SSP explanation. It is not proof of fraud. Cricbuzz's indexed ads.txt observation is stale. The other candidate URLs are not treated as live-verified seller lists. No actual bid-request schain samples were received or verified for any row.
+
+**Programmatic activation gate remains failed/unverified for all 30 rows.** For direct IO, buyers must still confirm contracting entity, inventory owner, delivery guarantees and make-good terms.
+
+## Commercial normalization and valuation
+
+The repository now contains:
+- `data/phase3_rate_card_comparison_template.csv` and `scripts/normalize_publisher_quotes.py` for CPM, CPD, CPC and CPCV quote handling.
+- `data/phase3_inventory_valuation_template.csv` and `scripts/calculate_inventory_valuation.py` for Low/Base/High revenue scenarios.
+- Methodology documents that prohibit inventing impressions from MAU or treating forecasts as guaranteed delivery.
+
+No rate or revenue scenario is populated because current publisher-issued quotes and eligible impression volumes are not available. Third-party directory estimates are not used as publisher quotes.
+
+## Outreach readiness
+
+The P1 contact list and response tracker now include **11 property scopes**, including separate ZEE5 OTT and CTV requests. Official support contacts and generic enquiry forms are labelled accurately. No outreach has been sent, and no publisher response or quote is implied.
+
+- [P1 contacts](../data/phase3_p1_publisher_outreach_contacts.csv)
+- [Outreach pack](phase3_p1_publisher_outreach_pack.md)
+- [Response tracker](../data/phase3_p1_publisher_response_tracker.csv)
+- [Response workflow](phase3_p1_publisher_response_workflow.md)
+
+## Final activation gates
+
+A property may be activated only after all applicable gates are evidenced:
+
+1. Exact legal publisher, canonical domain, app package/bundle and inventory owner.
+2. India-specific audience metric with source, period, device/property scope and deduplication.
+3. India-eligible monthly ad impressions by format and device, plus ad load and delivery evidence.
+4. Current written publisher quote/rate card with currency, gross/net, taxes, minimums, validity, targeting, deal type and guaranteed versus forecast delivery.
+5. For programmatic: current ads.txt/app-ads.txt, seller IDs matched to sellers.json, and representative bid-request schain reconciled to the inventory owner.
+6. Sample campaign reporting for impressions, viewability/video completion, IVT filtration, frequency and make-goods.
+
+Until then, P1 means **contact first**, not **buy now**.
+
+## Completion statement
+
+The public-source research and internal Phase 3 deliverables are complete to the extent possible without publisher cooperation or live ad-tech access. The commercial validation itself is **not complete**: the missing items above are external dependencies. The final register deliberately preserves those unknowns and does not award a false pass.
