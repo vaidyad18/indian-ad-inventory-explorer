@@ -17,6 +17,7 @@ def require(condition, message):
 
 def main():
     source = read_csv(ROOT / "data/source_inventory.csv")
+    phase2 = read_csv(ROOT / "data/phase2_inventory_review.csv")
     qualification = read_csv(ROOT / "data/phase3_commercial_qualification_matrix.csv")
     register = read_csv(ROOT / "data/phase3_final_decision_register.csv")
     contacts = read_csv(ROOT / "data/phase3_p1_publisher_outreach_contacts.csv")
@@ -25,6 +26,7 @@ def main():
     valuation_template = read_csv(ROOT / "data/phase3_inventory_valuation_template.csv")
 
     require(len(source) == 30, f"expected 30 source rows, got {len(source)}")
+    require(len(phase2) == 30, f"expected 30 Phase 2 baseline rows, got {len(phase2)}")
     require(len(qualification) == 30, f"expected 30 qualification rows, got {len(qualification)}")
     require(len(register) == 30, f"expected 30 final decision rows, got {len(register)}")
     require(len(rate_template) == 10, f"expected 10 rate-card input rows, got {len(rate_template)}")
@@ -33,11 +35,21 @@ def main():
     require(len(tracker) == 11, f"expected 11 P1 response rows, got {len(tracker)}")
 
     src_names = [r["property_name"] for r in source]
+    require([r["source_property_name"] for r in phase2] == src_names, "Phase 2 baseline names/order differ from source inventory")
+    for i, (src, baseline) in enumerate(zip(source, phase2), start=1):
+        require(src["property_name"] == baseline["source_property_name"], f"row {i}: source property changed")
+        require(int(src["cpm_inr"]) == int(baseline["source_cpm_inr"]), f"row {i}: source CPM changed")
+        require(int(src["monthly_users"].replace(",", "")) == int(baseline["source_monthly_users"]), f"row {i}: source monthly-user value changed")
     reg_names = [r["property"] for r in register]
     require(src_names == reg_names, "final decision register order/names differ from source inventory")
     require(len({r["source_row_number"] for r in register}) == 30, "duplicate/missing source row numbers")
 
     priorities = Counter(r["priority"] for r in register)
+    qualification_priorities = Counter(r["priority"] for r in qualification)
+    require(dict(qualification_priorities) == expected, f"qualification priority distribution mismatch: {dict(qualification_priorities)}")
+    p1_names = [r["property"] for r in register if r["priority"] == "P1"]
+    require([r["property"] for r in contacts] == p1_names, "P1 contacts do not match P1 decision register order")
+    require([r["property"] for r in tracker[1:]] == p1_names, "P1 response tracker does not match P1 decision register order")
     expected = {"P1": 11, "P2": 6, "P3": 13}
     require(dict(priorities) == expected, f"priority distribution mismatch: {dict(priorities)}")
     require(all(r["commercially_qualified"] == "No" for r in register),
@@ -50,6 +62,7 @@ def main():
     result = {
         "status": "PASS",
         "source_rows": len(source),
+        "phase2_baseline_rows": len(phase2),
         "qualification_rows": len(qualification),
         "final_decision_rows": len(register),
         "priority_distribution": dict(priorities),
