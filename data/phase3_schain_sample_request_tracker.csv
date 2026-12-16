@@ -1,0 +1,12 @@
+property,priority,contact_route,request_status,contact_person,date_requested,last_follow_up_date,next_follow_up_date,sample_count_received,production_sample_confirmed,india_traffic_confirmed,domain_or_bundle_confirmed,device_format,ssp_or_exchange,buying_route,schain_complete_object_received,redaction_reviewed,validation_status,evidence_link,open_questions,notes
+JioHotstar OTT,P1,adsmanager.support@jiostar.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+ZEE5 OTT,P1,adsmanagersupport@zee5.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+JioHotstar CTV,P1,adsmanager.support@jiostar.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Samsung TV Plus CTV,P1,Samsung Business India enquiry form,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+ZEE5 CTV,P1,adsmanagersupport@zee5.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Moneycontrol Web,P1,mcsales@nw18.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Cricbuzz Web,P1,Cricbuzz Advertise With Us form / 080-2679062,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Hindustan Times Web,P1,advertise@hindustantimesgroup.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Jagran Web,P1,advt@mmionline.in,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Eenadu Web,P1,digitalads@eenadu.in,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
+Aaj Tak Web,P1,advertisetoday@intoday.com,not_sent,,,,,0,no,no,no,,,,no,no,not_received,,,
