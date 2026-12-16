@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Fetch publisher ads.txt endpoints and reconcile declared seller IDs to sellers.json.
+
+This is a point-in-time technical check, not proof of bid-request routing, ownership,
+traffic quality, India targeting or commercial authorization for a particular deal.
+Only endpoints explicitly listed in data/phase3_evidence_tracker.csv are fetched.
+"""
+import csv
+import json
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+TRACKER = ROOT / "data" / "phase3_evidence_tracker.csv"
+OUT_DIR = ROOT / "data" / "supply_chain_audit"
+SNAPSHOT_DIR = OUT_DIR / "snapshots"
+USER_AGENT = "IndianAdInventoryExplorer-Research/1.0 (+https://github.com/vaidyad18/indian-ad-inventory-explorer)"
+TIMEOUT_SECONDS = 20
+MAX_BYTES = 10 * 1024 * 1024
+
+def parse_ads_txt(text):
+    """Return valid ads.txt seller declarations; ignore comments and metadata."""
+    entries = []
+    for line_number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = [part.strip() for part in line.split(",")]
+        if len(parts) < 3:
+            continue
+        system, seller_id, relationship = parts[:3]
+        if not system or not seller_id or relationship.upper() not in {"DIRECT", "RESELLER"}:
+            continue
+        entries.append({
+            "line_number": line_number,
+            "ad_system_domain": system.lower().rstrip("."),
+            "seller_id": seller_id,
+            "relationship": relationship.upper(),
+            "certification_authority_id": parts[3] if len(parts) > 3 else "",
+        })
+    return entries
+
+def parse_sellers_json(payload):
+    """Index seller objects by seller_id, preserving ambiguous duplicates."""
+    data = json.loads(payload)
+    sellers = data.get("sellers", []) if isinstance(data, dict) else []
+    index = {}
+    for seller in sellers:
+        if not isinstance(seller, dict) or not seller.get("seller_id"):
+            continue
+        index.setdefault(str(seller["seller_id"]), []).append(seller)
+    return index
+
+def safe_https_url(url):
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError(f"Only credential-free HTTPS endpoints are allowed: {url!r}")
+    return url
+
+def fetch(url):
+    safe_https_url(url)
+    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/plain, application/json, */*"})
+    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        body = response.read(MAX_BYTES + 1)
+        if len(body) > MAX_BYTES:
+            raise ValueError(f"Response exceeded {MAX_BYTES} bytes: {url}")
+        return {
+            "status": getattr(response, "status", 200),
+            "final_url": response.geturl(),
+            "content_type": response.headers.get("Content-Type", ""),
+            "body": body.decode("utf-8-sig", errors="replace"),
+        }
+
+def snapshot_name(host, suffix):
+    clean = re.sub(r"[^a-zA-Z0-9.-]+", "_", host)
+    return SNAPSHOT_DIR / f"{clean}_{suffix}"
+
+def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    with TRACKER.open(newline="", encoding="utf-8-sig") as handle:
+        tracker = list(csv.DictReader(handle))
+
+    seller_cache = {}
+    detail_rows = []
+    endpoint_rows = []
+    checked_at = datetime.now(timezone.utc).isoformat()
+
+    for row in tracker:
+        endpoint = (row.get("public_supply_chain_endpoint") or "").strip()
+        if not endpoint or not endpoint.endswith("/ads.txt"):
+            continue
+        property_name = row.get("source_property_name", "")
+        try:
+            response = fetch(endpoint)
+            host = urlparse(response["final_url"]).hostname or urlparse(endpoint).hostname or "unknown"
+            ads_path = snapshot_name(host, "ads.txt")
+            ads_path.write_text(response["body"], encoding="utf-8")
+            declarations = parse_ads_txt(response["body"])
+            endpoint_rows.append({
+                "property": property_name, "requested_url": endpoint,
+                "final_url": response["final_url"], "http_status": response["status"],
+                "content_type": response["content_type"], "checked_at_utc": checked_at,
+                "line_count": len(response["body"].splitlines()),
+                "seller_declaration_count": len(declarations),
+                "direct_count": sum(x["relationship"] == "DIRECT" for x in declarations),
+                "reseller_count": sum(x["relationship"] == "RESELLER" for x in declarations),
+                "snapshot_file": str(ads_path.relative_to(ROOT)), "status": "fetched",
+                "error": "",
+            })
+        except Exception as exc:
+            endpoint_rows.append({
+                "property": property_name, "requested_url": endpoint, "final_url": "",
+                "http_status": "", "content_type": "", "checked_at_utc": checked_at,
+                "line_count": "", "seller_declaration_count": "", "direct_count": "",
+                "reseller_count": "", "snapshot_file": "", "status": "fetch_error",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+            continue
+
+        for declaration in declarations:
+            system = declaration["ad_system_domain"]
+            if system not in seller_cache:
+                seller_url = f"https://{system}/sellers.json"
+                try:
+                    seller_response = fetch(seller_url)
+                    seller_index = parse_sellers_json(seller_response["body"])
+                    seller_path = snapshot_name(system, "sellers.json")
+                    seller_path.write_text(seller_response["body"], encoding="utf-8")
+                    seller_cache[system] = {
+                        "status": "fetched", "index": seller_index,
+                        "url": seller_response["final_url"],
+                        "snapshot": str(seller_path.relative_to(ROOT)), "error": "",
+                    }
+                except Exception as exc:
+                    seller_cache[system] = {
+                        "status": "fetch_error", "index": {},
+                        "url": seller_url, "snapshot": "",
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                time.sleep(0.05)
+
+            lookup = seller_cache[system]
+            matches = lookup["index"].get(declaration["seller_id"], [])
+            if len(matches) == 1:
+                match_status = "matched"
+                seller = matches[0]
+            elif len(matches) > 1:
+                match_status = "duplicate_seller_id"
+                seller = {}
+            elif lookup["status"] != "fetched":
+                match_status = "sellers_json_unavailable"
+                seller = {}
+            else:
+                match_status = "seller_id_not_found"
+                seller = {}
+
+            detail_rows.append({
+                "property": property_name, "ads_txt_url": endpoint,
+                "ads_txt_line": declaration["line_number"],
+                "ad_system_domain": system, "seller_id": declaration["seller_id"],
+                "relationship": declaration["relationship"],
+                "certification_authority_id": declaration["certification_authority_id"],
+                "sellers_json_status": lookup["status"],
+                "sellers_json_url": lookup["url"],
+                "seller_match_status": match_status,
+                "seller_name": seller.get("name", ""),
+                "seller_domain": seller.get("domain", ""),
+                "seller_type": seller.get("seller_type", ""),
+                "is_confidential": seller.get("is_confidential", ""),
+                "checked_at_utc": checked_at,
+                "sellers_json_snapshot": lookup["snapshot"],
+                "error": lookup["error"],
+            })
+
+    def write_csv(path, rows):
+        if not rows:
+            return
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    write_csv(OUT_DIR / "ads_txt_endpoint_results.csv", endpoint_rows)
+    write_csv(OUT_DIR / "seller_reconciliation_results.csv", detail_rows)
+    summary = {
+        "checked_at_utc": checked_at,
+        "endpoints_attempted": len(endpoint_rows),
+        "endpoints_fetched": sum(r["status"] == "fetched" for r in endpoint_rows),
+        "endpoints_failed": sum(r["status"] != "fetched" for r in endpoint_rows),
+        "seller_declarations": len(detail_rows),
+        "seller_ids_matched": sum(r["seller_match_status"] == "matched" for r in detail_rows),
+        "seller_ids_not_found": sum(r["seller_match_status"] == "seller_id_not_found" for r in detail_rows),
+        "seller_json_unavailable": sum(r["seller_match_status"] == "sellers_json_unavailable" for r in detail_rows),
+        "duplicate_seller_ids": sum(r["seller_match_status"] == "duplicate_seller_id" for r in detail_rows),
+        "scope_warning": "A sellers.json match does not prove the seller handled a real impression or that the impression was India-eligible. Validate actual bid-request schain separately.",
+        "app_ads_warning": "OTT/CTV app-ads.txt checks are not attempted unless the exact developer domain is established and explicitly recorded in the tracker.",
+    }
+    (OUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+
+if __name__ == "__main__":
+    main()
