@@ -5,7 +5,7 @@
 
 ## Current state
 
-- Ten P1 publisher/property rows are preloaded.
+- Eleven P1 publisher/property rows are preloaded.
 - All contact statuses are **not_sent** and response statuses are **not_contacted**.
 - No publisher response, quote, media kit or availability confirmation has been fabricated.
 - Blank fields are intentionally left for actual correspondence and documents.
