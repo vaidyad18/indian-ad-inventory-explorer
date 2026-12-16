@@ -161,3 +161,10 @@ Across the 1,739 declarations from the two fetched files, sellers.json reconcili
 The audited scope is Android mobile only. The Aaj Tak app identifier is a candidate mapping and must still be confirmed against the exact inventory offered; no CTV package/bundle is validated by this run. Raw snapshots were retained locally and were not committed as hundreds of individual files. The committed structured outputs are [app endpoint results](../data/supply_chain_audit/app_ads_endpoint_results.csv), [seller declaration reconciliation](../data/supply_chain_audit/app_ads_seller_declarations.csv), [summary JSON](../data/supply_chain_audit/app_ads_summary.json) and [endpoint input map](../data/supply_chain_audit/app_ads_endpoints.csv).
 
 This audit improves public-file evidence but does not change the activation decision: actual production bid-request schain samples, India-specific eligibility, commercial terms and delivery-quality evidence remain outstanding.
+
+
+## App-aware schain validator update (17 December 2026)
+
+The schain validator now accepts either website ads.txt reconciliation output or app-ads seller declaration output. Declaration matching is scoped by property; app samples must additionally provide the exact environment and app identifier. The validator does not fall back from an incomplete app identity to a property-only match, preventing Android mobile declarations from being accidentally used to validate a CTV or other app environment. The JSONL intake template now includes both a web example and an Android mobile example.
+
+The validator and tests were updated, but the test suite has not been executed in this hosted repository session. No production schain samples have been received; this is a tooling enhancement only.
