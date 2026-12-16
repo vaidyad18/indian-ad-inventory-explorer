@@ -129,3 +129,12 @@ The repository now includes a schain intake template, a validation protocol and 
 Official Google Play listings now establish Android package IDs for JioHotstar (`in.startv.hotstar`), ZEE5 (`com.graymatrix.did`), Samsung TV Plus Android (`com.samsung.android.tvplus`) and Aaj Tak Live TV (`in.AajTak.headlines`). These are Android app identifiers only. They must not be assumed to represent Android TV, Google TV or Samsung Tizen CTV inventory. Samsung's own India support material and its response in TRAI's consultation establish the TV Plus/Tizen service context, but the reviewed evidence does not provide a definitive India Tizen bundle identifier for app-ads mapping.
 
 The app identity review records official listing links, developer names, scope limitations and the exact questions to ask before checking app-ads.txt. Android app identity does not establish the developer-domain mapping, seller authorization, India eligibility, schain or monetizable impressions. See [OTT/CTV app identity review](phase3_ott_ctv_app_identity_review_2026-12-16.md).
+
+
+## App developer domain and identifier verification update (16 December 2026)
+
+The app identity review was extended using official Google Play and Samsung TV Seller Office documentation. Google Play lists `www.hotstar.com` for JioHotstar and `www.zee5.com` for ZEE5. The Hotstar `/app-ads.txt` endpoint and Aaj Tak's `/app-ads.txt` endpoint returned text/plain in web retrieval, but seller lines were not exposed, so neither is marked parsed or verified. The ZEE5 endpoint requires a direct recheck. Google documentation confirms that app-ads discovery uses the developer website listed in the store listing and the root `/app-ads.txt` path.
+
+The reviewed Aaj Tak News – AajTak Live TV Google Play listing identifies `com.aajtak.tv`, replacing the earlier unverified `in.AajTak.headlines` reference in the app identity review. Aaj Tak has similarly named app listings, so exact inventory-to-package mapping still requires confirmation. Samsung's official Seller Office documentation says the ad-supported app developer enters the developer URL and Samsung generates the bundle ID; this is the correct route to obtain the India Tizen identifier. The Android TV Plus package is not a substitute for that bundle ID.
+
+See [OTT/CTV app identity review](phase3_ott_ctv_app_identity_review_2026-12-16.md). These findings do not establish seller authorization, actual schain, India eligibility or commercial approval.
