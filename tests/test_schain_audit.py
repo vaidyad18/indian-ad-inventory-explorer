@@ -1,5 +1,4 @@
 import csv
-import json
 import sys
 import tempfile
 import unittest
@@ -12,7 +11,7 @@ import audit_schain
 
 
 class SchainAuditTests(unittest.TestCase):
-    def test_all_nodes_match_ads_txt(self):
+    def test_all_nodes_match_declaration_file(self):
         status, problems, nodes = audit_schain.inspect_schain(
             {"ver": "1.0", "complete": 1, "nodes": [
                 {"asi": "exchange.example", "sid": "seller-1", "hp": 1},
@@ -20,7 +19,7 @@ class SchainAuditTests(unittest.TestCase):
             ]},
             {("exchange.example", "seller-1"), ("ssp.example", "seller-2")},
         )
-        self.assertEqual(status, "all_nodes_found_in_ads_txt")
+        self.assertEqual(status, "all_nodes_found_in_declaration_file")
         self.assertEqual(problems, [])
         self.assertEqual(len(nodes), 2)
 
@@ -59,7 +58,7 @@ class SchainAuditTests(unittest.TestCase):
         ]}
         self.assertEqual([x[0] for x in audit_schain.extract_schains(request)], ["a", "b"])
 
-    def test_loads_declarations_by_property_and_normalizes_domain(self):
+    def test_loads_website_declarations_by_property(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "declarations.csv"
             with path.open("w", newline="") as handle:
@@ -72,7 +71,51 @@ class SchainAuditTests(unittest.TestCase):
                     "seller_id": "abc",
                 })
             declarations = audit_schain.load_declared_sellers(path)
-        self.assertIn(("example.com", "abc"), declarations["example publisher"])
+        self.assertIn(
+            ("example.com", "abc"),
+            declarations[("example publisher", "", "")],
+        )
+
+    def test_app_declarations_require_exact_environment_and_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app_declarations.csv"
+            with path.open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=[
+                    "property", "environment", "app_identifier",
+                    "ad_system_domain", "seller_id"
+                ])
+                writer.writeheader()
+                writer.writerow({
+                    "property": "JioHotstar", "environment": "Android mobile",
+                    "app_identifier": "in.startv.hotstar",
+                    "ad_system_domain": "exchange.example", "seller_id": "mobile-1",
+                })
+                writer.writerow({
+                    "property": "JioHotstar", "environment": "CTV",
+                    "app_identifier": "tizen.bundle.example",
+                    "ad_system_domain": "exchange.example", "seller_id": "ctv-1",
+                })
+            declarations = audit_schain.load_declared_sellers(path)
+        mobile, scope = audit_schain.select_declared_sellers(declarations, {
+            "property": "JioHotstar", "environment": "Android mobile",
+            "app_identifier": "in.startv.hotstar",
+        })
+        ctv, _ = audit_schain.select_declared_sellers(declarations, {
+            "property": "JioHotstar", "environment": "CTV",
+            "app_identifier": "tizen.bundle.example",
+        })
+        self.assertEqual(scope, "app_scope")
+        self.assertEqual(mobile, {("exchange.example", "mobile-1")})
+        self.assertEqual(ctv, {("exchange.example", "ctv-1")})
+        self.assertNotEqual(mobile, ctv)
+
+    def test_app_scope_missing_identifier_does_not_fall_back(self):
+        declared = {("jiohotstar", "", ""): {("exchange.example", "web-1")}}
+        selected, scope = audit_schain.select_declared_sellers(declared, {
+            "property": "JioHotstar", "environment": "Android mobile",
+        })
+        self.assertEqual(selected, set())
+        self.assertEqual(scope, "incomplete_app_scope")
 
 
 if __name__ == "__main__":
