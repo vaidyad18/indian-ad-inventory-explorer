@@ -1,1 +1,77 @@
-# 1.-indian-ad-inventory-explorer
+# Indian Ad Inventory Explorer
+
+A research and due-diligence workspace for evaluating Indian OTT, connected-TV (CTV) and web advertising inventory.
+
+## Project scope
+
+The source inventory contains 30 records:
+- 10 OTT properties
+- 10 CTV properties
+- 10 web publishers
+
+The project preserves the original supplied CPM and monthly-user values while separately evaluating property identity, audience definitions, sellable ad formats, publisher sales routes, commercial terms and programmatic supply-chain transparency.
+
+## Phase 3 status
+
+**Public-source research and buyer-side prioritization are complete. External commercial validation remains open.**
+
+- 30/30 source records have a row-level final decision.
+- 11 P1 property scopes are prepared for publisher outreach.
+- 6 P2 properties remain conditional investigations.
+- 7 properties are on hold.
+- 6 are excluded as standalone inventory or pending identity resolution.
+- 0 properties are commercially qualified for activation because current property-level India ad impressions, written commercial terms, delivery reports and/or live seller-path evidence remain incomplete.
+
+P1 is an outreach order, not an approval to buy. No publisher outreach or response is represented as completed.
+
+Start with:
+- [Phase 3 final report](research/PHASE3_FINAL_REPORT.md)
+- [Final decision register](data/phase3_final_decision_register.csv)
+- [Commercial qualification matrix](research/phase3_commercial_qualification_matrix.md)
+- [P1 outreach pack](research/phase3_p1_publisher_outreach_pack.md)
+- [P1 response tracker](data/phase3_p1_publisher_response_tracker.csv)
+
+## Repository layout
+
+- `data/source_inventory.csv`: original input inventory; preserve as supplied.
+- `data/normalized_inventory.csv`: Phase 1 normalized source.
+- `data/phase2_inventory_review.csv`: row-level Phase 2 evidence baseline, including original CPM and monthly-user values.
+- `data/phase3_evidence_tracker.csv`: Phase 3 evidence requirements and notes for all 30 rows.
+- `data/phase3_commercial_qualification_matrix.csv`: buyer-side priority and disposition for all 30 rows.
+- `data/phase3_final_decision_register.csv`: final per-row evidence gates and activation decision.
+- `data/phase3_p1_publisher_outreach_contacts.csv`: official P1 enquiry routes.
+- `data/phase3_p1_publisher_response_tracker.csv`: empty tracker for actual publisher responses.
+- `data/phase3_rate_card_comparison_template.csv`: quote capture template.
+- `data/phase3_inventory_valuation_template.csv`: Low/Base/High inventory revenue input scenarios.
+- `research/`: evidence reviews, methodology, outreach and final report.
+- `scripts/`: audit, quote normalization, inventory valuation and validation utilities.
+
+## Run the tools
+
+Run from the repository root with Python 3:
+
+```bash
+python scripts/audit_source_data.py
+python scripts/normalize_publisher_quotes.py
+python scripts/calculate_inventory_valuation.py
+python scripts/validate_phase3.py
+```
+
+The quote normalization script reads `data/phase3_rate_card_comparison_template.csv` and writes `data/phase3_rate_card_comparison_results.csv`.
+
+The inventory valuation script reads `data/phase3_inventory_valuation_template.csv` and writes `data/phase3_inventory_valuation_results.csv`.
+
+The validator checks 30-row source/baseline alignment, unchanged supplied CPM and monthly-user values, decision-register coverage, priority counts, P1 contact/tracker alignment and template row counts. It writes `data/phase3_validation_summary.json`.
+
+## Commercial calculation rules
+
+- Do not infer ad impressions from MAU, downloads, reach, watch time or co-viewing.
+- Keep MAU, monthly unique visitors, reach and cumulative downloads distinct.
+- Compare CPM, CPD, CPC and CPCV only with their required inputs and definitions.
+- Keep currency, gross/net basis, taxes, device, format, geography and validity explicit.
+- Do not mark programmatic supply verified from an ads.txt/app-ads.txt URL alone. Reconcile seller IDs to sellers.json and inspect actual bid-request SupplyChain data.
+- Do not activate inventory until identity, India audience, sellable impressions, commercial terms and delivery quality pass the applicable gates.
+
+## Branch policy
+
+All repository changes for this workstream are made directly on `main`. No feature branches or pull requests are used.
