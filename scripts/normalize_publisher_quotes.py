@@ -32,10 +32,9 @@ def calculate(row):
     rate = number(row, "quoted_rate")
     guaranteed = number(row, "guaranteed_impressions")
     expected = number(row, "expected_impressions")
-    clicks_ctr = number(row, "clicks_or_ctr_percent")
+    ctr = number(row, "ctr_percent")
     completed = number(row, "completed_video_views")
     tax = number(row, "tax_rate_percent")
-    surcharge = number(row, "targeting_surcharge")
 
     result = {
         "property": row.get("property", ""),
@@ -55,49 +54,38 @@ def calculate(row):
         result["validation_note"] = "No quote entered."
         return result
 
-    total_cost = rate
     if tax is not None:
         if tax < 0:
             raise ValueError("tax_rate_percent cannot be negative")
-        total_cost = rate * (Decimal("1") + tax / Decimal("100"))
-        result["tax_inclusive_cost"] = money(total_cost)
-
-    if surcharge is not None:
-        if surcharge < 0:
-            raise ValueError("targeting_surcharge cannot be negative")
-        total_cost += surcharge
-        result["tax_inclusive_cost"] = money(total_cost)
+        result["tax_inclusive_cost"] = money(rate * (Decimal("1") + tax / Decimal("100")))
 
     if model == "CPM":
         result["comparable_metric"] = "quoted CPM"
         result["comparable_value"] = money(rate)
         result["status"] = "calculated"
-        result["validation_note"] = "Quoted CPM retained; confirm whether tax and surcharge are included in the quote."
+        result["validation_note"] = "Quoted CPM retained. Targeting surcharge is captured separately and is not included in this comparison; confirm gross/net and tax basis."
     elif model == "CPD":
         if guaranteed and guaranteed > 0:
             result["comparable_metric"] = "effective CPM on guaranteed impressions"
-            result["comparable_value"] = money(total_cost / guaranteed * Decimal("1000"))
+            result["comparable_value"] = money(rate / guaranteed * Decimal("1000"))
             result["impression_basis"] = "guaranteed"
             result["status"] = "calculated"
             result["validation_note"] = "Derived from booked day price and explicitly guaranteed impressions; not comparable if guarantee excludes make-goods or differs in scope."
         else:
             result["validation_note"] = "CPD cannot be normalized without guaranteed_impressions."
     elif model == "CPC":
-        if clicks_ctr is not None and clicks_ctr > 0:
+        if ctr is not None and ctr > 0:
             result["comparable_metric"] = "implied CPM from CTR"
-            result["comparable_value"] = money(total_cost * (clicks_ctr / Decimal("100")) * Decimal("1000"))
+            result["comparable_value"] = money(rate * (ctr / Decimal("100")) * Decimal("1000"))
             result["status"] = "calculated"
-            result["validation_note"] = "CTR-based implied CPM; only comparable when CTR definition and measurement basis match."
+            result["validation_note"] = "CTR-based implied CPM; only comparable when CTR definition and measurement basis match. Targeting surcharge is not included."
         else:
-            result["validation_note"] = "CPC cannot be normalized without clicks_or_ctr_percent (enter CTR as a percentage, e.g. 0.5)."
+            result["validation_note"] = "CPC cannot be normalized without ctr_percent (enter CTR as a percentage, e.g. 0.5)."
     elif model == "CPCV":
-        if completed and completed > 0:
-            result["comparable_metric"] = "effective cost per 1,000 completed views"
-            result["comparable_value"] = money(total_cost / completed * Decimal("1000"))
-            result["status"] = "calculated"
-            result["validation_note"] = "Completed-view cost metric; not an impression CPM. Compare only with the same video completion definition."
-        else:
-            result["validation_note"] = "CPCV requires completed_video_views."
+        result["comparable_metric"] = "quoted cost per 1,000 completed views"
+        result["comparable_value"] = money(rate * Decimal("1000"))
+        result["status"] = "calculated"
+        result["validation_note"] = "Assumes quoted_rate is the price per completed view. This is not an impression CPM; compare only with the same completion definition."
     else:
         result["validation_note"] = "Unknown rate_model. Use CPM, CPD, CPC or CPCV; do not infer a conversion."
     return result
