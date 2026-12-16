@@ -1,9 +1,9 @@
 property,priority,contact_route,contact_status,response_status,contact_person,contact_role,date_contacted,last_follow_up_date,next_follow_up_date,media_kit_received,media_kit_version_or_date,india_audience_metric,audience_source,audience_period,audience_scope,monthly_ad_impressions,impression_split_by_device,ad_formats,rate_model,quoted_rate,currency,gross_or_net,taxes,minimum_commitment,rate_valid_until,buying_routes,ssp_or_exchange,ads_txt_or_app_ads_url,seller_ids_received,sellers_json_match,schain_sample_received,delivery_report_received,viewability_or_video_completion,ivt_method,make_good_terms,open_questions,qualification_status,evidence_links,notes
 JioHotstar OTT,P1,adsmanager.support@jiostar.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
-JioHotstar CTV,P1,adsmanager.support@jiostar.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
 ZEE5 OTT,P1,adsmanagersupport@zee5.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
-ZEE5 CTV,P1,adsmanagersupport@zee5.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
+JioHotstar CTV,P1,adsmanager.support@jiostar.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
 Samsung TV Plus CTV,P1,Samsung Business India enquiry form,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
+ZEE5 CTV,P1,adsmanagersupport@zee5.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
 Moneycontrol Web,P1,mcsales@nw18.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
 Cricbuzz Web,P1,Cricbuzz Advertise With Us form / 080-2679062,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
 Hindustan Times Web,P1,advertise@hindustantimesgroup.com,not_sent,not_contacted,,,,,pending,,,,,,,,,,,,,,,,,,,,,,,,,,,,not_assessed,,
