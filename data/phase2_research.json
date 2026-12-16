@@ -1,0 +1,321 @@
+{
+  "phase": 2,
+  "title": "Publisher, inventory and pricing verification",
+  "status": "in_progress",
+  "methodology": {
+    "evidence_order": [
+      "publisher_first_party",
+      "government_or_regulatory",
+      "official_platform_or_app_store",
+      "industry_partner",
+      "third_party_estimate"
+    ],
+    "rules": [
+      "Downloads, installs, visits and global audience are not India MAU.",
+      "MAU does not establish ad impressions without sessions, ad load, fill and delivery data.",
+      "Do not compare OTT mobile video, CTV video, web display, fixed-price packages or promotional prices as like-for-like CPMs.",
+      "Keep the same brand's OTT and CTV supply separate until device-level reach and inventory overlap are verified.",
+      "Do not alter source CPM or monthly-user values without directly comparable evidence."
+    ]
+  },
+  "findings": [
+    {
+      "property": "JioHotstar",
+      "source_rows": [
+        1,
+        12
+      ],
+      "environments": [
+        "OTT",
+        "CTV"
+      ],
+      "evidence": [
+        {
+          "claim": "Official self-serve advertising page promotes video at ₹75 CPM and display at ₹45 CPM for entertainment content, with a ₹50,000 minimum budget.",
+          "url": "https://ads.hotstar.com/",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high",
+          "caveat": "Promotional trial rates, not established as standard rate-card prices. Not directly comparable with source CPMs absent device, format, targeting, campaign period and buying basis."
+        },
+        {
+          "claim": "Official ad-format page lists video pre-roll and mid-roll formats and references CTV.",
+          "url": "https://ads.hotstar.com/ad-formats/",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high"
+        },
+        {
+          "claim": "Official FAQ describes display Fence Ads, video pre-roll and mid-roll.",
+          "url": "https://ads.hotstar.com/frequently-asked-questions/",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high"
+        }
+      ],
+      "conclusion": "Two source rows are retained. The official promotional CPMs are evidence of an offer, not a correction to either supplied CPM."
+    },
+    {
+      "property": "ZEE5",
+      "source_rows": [
+        4,
+        19
+      ],
+      "environments": [
+        "OTT",
+        "CTV"
+      ],
+      "evidence": [
+        {
+          "claim": "Official Ads Manager help lists video CPM and CPCV, plus display CPM and CPC pricing models; price varies with targeting.",
+          "url": "https://adsmanagerhelp.zee5.com/portal/en/kb/articles/what-are-the-pricing-models-available",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high",
+          "caveat": "No numeric general rate card is disclosed in the cited help article."
+        },
+        {
+          "claim": "Official campaign setup help describes display ad groups and CPM/CPC selection.",
+          "url": "https://adsmanagerhelp.zee5.com/portal/en/kb/articles/how-can-i-create-the-ad-groups-setup-for-a-campaign",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high"
+        }
+      ],
+      "conclusion": "Retain OTT and CTV as separate records; no numeric first-party CPM correction verified."
+    },
+    {
+      "property": "Aaj Tak",
+      "source_rows": [
+        3,
+        30
+      ],
+      "environments": [
+        "OTT app",
+        "Web"
+      ],
+      "evidence": [
+        {
+          "claim": "The 2025 media kit reports 121.3 million total users in May 2025 according to Google Analytics and 75.4 million unique visitors in May 2024 according to Comscore.",
+          "url": "https://tma-live.s3.ap-south-1.amazonaws.com/media/aaj-tak-advertising/media-kit-Aaj%20Tak%20Media%20Kit%202025.pdf",
+          "evidence_type": "publisher_media_kit",
+          "confidence": "medium",
+          "caveat": "Different measurement sources and dates. Neither number is explicitly the listed app MAU or website MAU; do not overwrite either source value with these figures."
+        }
+      ],
+      "conclusion": "Identity consolidation is required by the assignment, but app and web inventory attributes should not be summed or treated as one deduplicated audience without evidence."
+    },
+    {
+      "property": "Samsung TV Plus",
+      "source_rows": [
+        18
+      ],
+      "environments": [
+        "CTV"
+      ],
+      "evidence": [
+        {
+          "claim": "Samsung announced that Samsung TV Plus offers 150+ free national and international channels in India.",
+          "url": "https://news.samsung.com/in/samsung-launches-plus-campaign-for-vision-ai-tvs-now-get-big-entertainment-bigger-screens-and-more",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high",
+          "caveat": "Channel count is not MAU, reach or ad impressions."
+        },
+        {
+          "claim": "Magnite announced it was selected to power programmatic OTT/CTV inventory for Samsung TV Plus in India.",
+          "url": "https://www.magnite.com/press/magnite-expands-ctv-business-in-india-with-samsung-ads/",
+          "evidence_type": "industry_partner",
+          "confidence": "high",
+          "caveat": "Supports existence of a programmatic supply relationship, not the source CPM or monthly-user figure."
+        }
+      ]
+    },
+    {
+      "property": "Viki",
+      "source_rows": [
+        5
+      ],
+      "environments": [
+        "OTT"
+      ],
+      "evidence": [
+        {
+          "claim": "Viki's official support page lists India among supported regions.",
+          "url": "https://support.viki.com/hc/en-us/articles/12094271912211-What-regions-countries-are-Viki-available-in",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high",
+          "caveat": "Regional availability does not establish India-specific advertising availability or MAU."
+        }
+      ]
+    },
+    {
+      "property": "DramaBox",
+      "source_rows": [
+        2
+      ],
+      "environments": [
+        "OTT"
+      ],
+      "evidence": [
+        {
+          "claim": "Google Play India listing labels the app as containing ads and reports 100M+ downloads.",
+          "url": "https://play.google.com/store/apps/details?gl=IN&id=com.storymatrix.drama",
+          "evidence_type": "official_app_store",
+          "confidence": "medium",
+          "caveat": "Download count is not India MAU and does not prove India-targetable sellable inventory."
+        }
+      ]
+    },
+    {
+      "property": "Soda Reels",
+      "source_rows": [
+        9
+      ],
+      "environments": [
+        "OTT"
+      ],
+      "evidence": [
+        {
+          "claim": "Google Play listing labels the app as containing ads and reports 10M+ downloads.",
+          "url": "https://play.google.com/store/apps/details?hl=en_IN&id=com.sodareels.drama.short",
+          "evidence_type": "official_app_store",
+          "confidence": "medium",
+          "caveat": "Download count is not India MAU or proof of India-targetable sellable inventory."
+        }
+      ]
+    },
+    {
+      "property": "MovieArk",
+      "source_rows": [
+        20
+      ],
+      "environments": [
+        "CTV"
+      ],
+      "evidence": [
+        {
+          "claim": "Google Play listing labels the app as containing ads, reports 10L+ downloads and identifies Android TV/Google TV support.",
+          "url": "https://play.google.com/store/apps/details?hl=en-IN&id=com.tcl.movieark",
+          "evidence_type": "official_app_store",
+          "confidence": "medium",
+          "caveat": "Downloads are not India MAU or proof of India-targetable sellable inventory."
+        }
+      ]
+    },
+    {
+      "property": "Eenadu",
+      "source_rows": [
+        29
+      ],
+      "environments": [
+        "Web"
+      ],
+      "evidence": [
+        {
+          "claim": "Publisher-hosted FY2024-25 digital rate card lists fixed-price roadblock packages by geography.",
+          "url": "https://info.eenadu.net/Eenadu%20Digital%20Rate%20Card%20FY%202024-25%20-%20Final.pdf",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high",
+          "caveat": "Fixed package prices cannot be converted to CPM without delivered impressions and package scope."
+        }
+      ]
+    },
+    {
+      "property": "Hindustan Times",
+      "source_rows": [
+        26
+      ],
+      "environments": [
+        "Web"
+      ],
+      "evidence": [
+        {
+          "claim": "Publisher advertising page lists display, sponsored content, newsletter sponsorship and programmatic advertising, and directs advertisers to request a media kit.",
+          "url": "https://hindustantimesgroup.com/advertise/",
+          "evidence_type": "publisher_first_party",
+          "confidence": "high",
+          "caveat": "No numeric digital CPM verified on this page."
+        }
+      ]
+    },
+    {
+      "property": "Sun NXT",
+      "source_rows": [
+        7
+      ],
+      "environments": [
+        "OTT"
+      ],
+      "evidence": [
+        {
+          "claim": "A third-party advertising page claims MAU of 27.6M and video CPM values around ₹235-₹258.",
+          "url": "https://visioworkz.com/digital/sun-nxt-advertising/",
+          "evidence_type": "third_party_estimate",
+          "confidence": "low",
+          "caveat": "Not a publisher-issued rate card; audience geography, definition and commercial basis need direct confirmation. Do not overwrite source values."
+        },
+        {
+          "claim": "Another third-party page indicates a broad CPM range.",
+          "url": "https://dv360account.com/connected-ctv-ott/sun-nxt-advertising",
+          "evidence_type": "third_party_estimate",
+          "confidence": "low",
+          "caveat": "Indicative third-party information only."
+        }
+      ]
+    },
+    {
+      "property": "Moneycontrol and Cricbuzz",
+      "source_rows": [
+        21,
+        23
+      ],
+      "environments": [
+        "Web"
+      ],
+      "evidence": [
+        {
+          "claim": "A third-party publisher advertising directory provides indicative deal CPMs for web publishers including Moneycontrol and Cricbuzz.",
+          "url": "https://dv360account.com/publisher-ads",
+          "evidence_type": "third_party_estimate",
+          "confidence": "low",
+          "caveat": "Not publisher-issued rates. Treat only as a verification lead; no source CPM correction."
+        }
+      ]
+    },
+    {
+      "property": "JioTV+, Coolita Channel, BrowseHere, TCL Channel, Jio Set-top Box, Plex, Fun Drama, NewsBytes, Navbharat Times, Live Hindustan, Jagran and LearnCBSE",
+      "source_rows": [
+        6,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16,
+        8,
+        10,
+        22,
+        24,
+        27,
+        28,
+        25
+      ],
+      "status": "research_pending",
+      "evidence": [],
+      "note": "Product identity, India availability, publisher ad monetization, audience definitions, authorized supply paths and comparable rate evidence remain unverified."
+    }
+  ],
+  "cross_market_context": [
+    {
+      "claim": "CBC's OTT financial bid template separates mobile/desktop video, CTV video, display pause ads, masthead, mobile banners and CTV banners into different inventory units.",
+      "url": "https://cbcindia.gov.in/cbc/public/uploads/website_advisory/InvitingapplicationsfortheOver-The-TopOTTPlatformsforempanelmentwithCBCforpublicityofCentralGovernmentadvertisements-Reg-1556-advisoryFile.pdf",
+      "evidence_type": "government_regulatory",
+      "confidence": "high",
+      "caveat": "Government empanelment/rate framework is not a private-market benchmark for every listed publisher."
+    }
+  ],
+  "pending_work": [
+    "Complete row-level verification for all 30 source records.",
+    "Find first-party India-only audience metrics and preserve the publisher's audience definition and measurement date.",
+    "Verify the exact product and supply environment for ambiguous CTV/OTT entries.",
+    "Check ads.txt/app-ads.txt and identify authorized sellers or SSPs where applicable.",
+    "Request or locate publisher rate cards with format, geography, targeting, buying route and validity dates.",
+    "Do not estimate ad impressions from MAU alone.",
+    "Keep source CPM and monthly-user fields unchanged until a directly comparable authoritative source supports a correction."
+  ]
+}
