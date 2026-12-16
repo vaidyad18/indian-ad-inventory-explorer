@@ -168,3 +168,32 @@ This audit improves public-file evidence but does not change the activation deci
 The schain validator now accepts either website ads.txt reconciliation output or app-ads seller declaration output. Declaration matching is scoped by property; app samples must additionally provide the exact environment and app identifier. The validator does not fall back from an incomplete app identity to a property-only match, preventing Android mobile declarations from being accidentally used to validate a CTV or other app environment. The JSONL intake template now includes both a web example and an Android mobile example.
 
 The validator and tests were updated, but the test suite has not been executed in this hosted repository session. No production schain samples have been received; this is a tooling enhancement only.
+
+
+## No-outreach public-evidence update (17 December 2026)
+
+This update records work completed without publisher or SSP outreach. It does not change any property's commercial qualification or activation status.
+
+### Android app-ads.txt observations
+
+The local Android app-ads audit was recorded for three explicitly mapped mobile apps:
+
+- JioHotstar (`in.startv.hotstar`): HTTP 200; 1,077 declarations (319 DIRECT, 758 RESELLER).
+- ZEE5 (`com.graymatrix.did`): HTTP 403; no declarations retrieved. This is an access restriction, not evidence that the file or authorized sellers do not exist.
+- Aaj Tak News – AajTak Live TV (`com.aajtak.tv`): HTTP 200; 662 declarations (116 DIRECT, 546 RESELLER).
+
+Across the two fetched app files, the audit recorded 1,157 unique sellers.json matches, 328 IDs not found, 228 lookups unavailable and 26 duplicate IDs. These are aggregate results and must not be attributed to an individual app. Aaj Tak's package remains a candidate mapping until the exact offered inventory is confirmed. Android app results do not establish CTV app/bundle identity or CTV seller authorization.
+
+### Schain validation tooling
+
+The schain validator now checks sample provenance metadata, requires exact app environment and app identifier for app inventory, and distinguishes missing declaration scope from undeclared seller nodes. It preserves the supplied source SSP label in output. A report generator produces a Markdown summary from an existing schain reconciliation CSV.
+
+The repository test suite was run by the user locally on 17 December 2026: **33 tests passed**. This verifies the current unit-test suite, not real-world inventory or transaction paths.
+
+No genuine production OpenRTB schain samples are present in the repository. The intake JSONL is a template only. Consequently, no transaction-level seller-path conclusion can be made and the schain report cannot yet be populated from genuine samples.
+
+### No-outreach operating position
+
+No publisher or SSP emails have been sent as part of this update. Work can continue using public sources and already-collected files, but the following gates remain open: exact India-addressable impressions by device and format, current commercial terms, CTV bundle mapping, India-specific seller authorization, production schain, and delivery-quality evidence.
+
+**Decision remains unchanged: zero of the 30 properties are commercially qualified for activation.** P1 denotes research priority only. Public ads.txt/app-ads.txt declarations and sellers.json matches are diagnostic evidence, not transaction proof or commercial approval.
