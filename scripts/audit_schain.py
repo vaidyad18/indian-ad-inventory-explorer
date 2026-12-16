@@ -10,6 +10,8 @@ eligibility, bidstream authenticity, or commercial authorization.
 import argparse
 import csv
 import json
+import re
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +67,36 @@ def select_declared_sellers(declared, sample):
         return set(), "scope_not_found"
     return declared[key], "property_scope"
 
+
+def validate_sample_metadata(sample):
+    """Validate provenance and inventory metadata before seller matching."""
+    if not isinstance(sample, dict):
+        return ["sample_not_an_object"]
+    errors = []
+    required = ("property", "received_at_utc", "source_ssp", "inventory_domain", "format", "device", "geo")
+    for field in required:
+        if not str(sample.get(field) or "").strip():
+            errors.append("missing_" + field)
+    timestamp = str(sample.get("received_at_utc") or "").strip()
+    if timestamp:
+        try:
+            parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                errors.append("received_at_utc_missing_timezone")
+        except ValueError:
+            errors.append("received_at_utc_invalid")
+    geo = str(sample.get("geo") or "").strip()
+    if geo and not re.fullmatch("[A-Za-z]{2}", geo):
+        errors.append("geo_must_be_iso_alpha2")
+    device = _norm(sample.get("device")).replace(" ", "_")
+    if device in {"mobile_app", "ctv"}:
+        if not str(sample.get("environment") or "").strip():
+            errors.append("missing_environment")
+        if not str(sample.get("app_identifier") or "").strip():
+            errors.append("missing_app_identifier")
+    if not isinstance(sample.get("bid_request"), dict):
+        errors.append("bid_request_must_be_object")
+    return errors
 
 def extract_schains(bid_request):
     """Yield (impression_id, schain) from standard imp[].ext.schain locations."""
@@ -148,13 +180,15 @@ def audit_samples(samples_path, declarations_path):
                     "app_identifier": "", "sample_id": "", "impression_id": "",
                     "schain_version": "", "complete": "", "node_count": 0,
                     "matched_nodes": 0, "unmatched_nodes": 0,
-                    "declaration_scope_status": "", "status": "invalid_json",
+                    "declaration_scope_status": "", "sample_validation_status": "not_checked", "sample_validation_errors": "", "status": "invalid_json",
                     "problems": str(exc), "nodes_json": "[]",
                 })
                 continue
 
             if not isinstance(sample, dict):
                 sample = {}
+            metadata_errors = validate_sample_metadata(sample)
+            metadata_status = "invalid" if metadata_errors else "valid"
             prop = str(sample.get("property", "")).strip()
             environment = str(sample.get("environment", "")).strip()
             app_identifier = str(sample.get("app_identifier", "")).strip()
@@ -170,13 +204,17 @@ def audit_samples(samples_path, declarations_path):
                     "schain_version": "", "complete": "", "node_count": 0,
                     "matched_nodes": 0, "unmatched_nodes": 0,
                     "declaration_scope_status": scope_status,
-                    "status": "schain_missing", "problems": "No imp[].ext.schain found",
+                    "sample_validation_status": metadata_status,
+                    "sample_validation_errors": ";".join(metadata_errors),
+                    "status": "sample_metadata_invalid" if metadata_errors else "schain_missing", "problems": "No imp[].ext.schain found",
                     "nodes_json": "[]",
                 })
                 continue
 
             for impression_id, schain in chains:
                 status, problems, nodes = inspect_schain(schain, declared_pairs, scope_status)
+                if metadata_errors:
+                    status = "sample_metadata_invalid"
                 matched = sum(node["declared_in_declaration_file"] for node in nodes)
                 results.append({
                     "line_number": line_number, "property": prop,
@@ -187,6 +225,8 @@ def audit_samples(samples_path, declarations_path):
                     "node_count": len(nodes), "matched_nodes": matched,
                     "unmatched_nodes": len(nodes) - matched,
                     "declaration_scope_status": scope_status,
+                    "sample_validation_status": metadata_status,
+                    "sample_validation_errors": ";".join(metadata_errors),
                     "status": status, "problems": ";".join(problems),
                     "nodes_json": json.dumps(nodes, separators=(",", ":")),
                 })
