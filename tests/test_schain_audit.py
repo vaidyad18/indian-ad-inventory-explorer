@@ -117,6 +117,36 @@ class SchainAuditTests(unittest.TestCase):
         self.assertEqual(selected, set())
         self.assertEqual(scope, "incomplete_app_scope")
 
+    def test_missing_property_is_not_reported_as_undeclared_seller(self):
+        status, _, _ = audit_schain.inspect_schain(
+            {"ver": "1.0", "complete": 1, "nodes": [
+                {"asi": "exchange.example", "sid": "seller-1", "hp": 1},
+            ]},
+            set(),
+            "property_not_found",
+        )
+        self.assertEqual(status, "scope_not_found")
+
+    def test_missing_exact_app_scope_is_not_reported_as_undeclared_seller(self):
+        declared = {
+            ("jiohotstar", "android mobile", "in.startv.hotstar"):
+                {("exchange.example", "mobile-1")}
+        }
+        selected, scope = audit_schain.select_declared_sellers(declared, {
+            "property": "JioHotstar", "environment": "CTV",
+            "app_identifier": "tizen.bundle.example",
+        })
+        self.assertEqual(selected, set())
+        self.assertEqual(scope, "scope_not_found")
+        status, _, _ = audit_schain.inspect_schain(
+            {"ver": "1.0", "complete": 1, "nodes": [
+                {"asi": "exchange.example", "sid": "ctv-1", "hp": 1},
+            ]},
+            selected,
+            scope,
+        )
+        self.assertEqual(status, "scope_not_found")
+
 
 if __name__ == "__main__":
     unittest.main()
