@@ -50,6 +50,17 @@ A record cannot be marked **commercially validated** until identity, India audie
 - No property passes the complete commercial activation gate. Live seller reconciliation, actual bid-request schain, property-level India ad impressions and current publisher-issued commercial terms remain outstanding.
 - The final disposition is a buyer-side research decision, not approval to transact.
 
+## Final deliverables
+
+- [Phase 3 final report](research/PHASE3_FINAL_REPORT.md)
+- [Final row-level decision register](data/phase3_final_decision_register.csv)
+- [Commercial qualification matrix](research/phase3_commercial_qualification_matrix.md)
+- [P1 publisher outreach pack](research/phase3_p1_publisher_outreach_pack.md)
+- [P1 response tracker](data/phase3_p1_publisher_response_tracker.csv)
+- [Rate-card normalization guide](research/phase3_rate_card_normalization_guide.md)
+- [Inventory valuation methodology](research/phase3_inventory_valuation_methodology.md)
+- [Validation script](scripts/validate_phase3.py)
+
 ## Initial work queue
 
 See [`phase3_evidence_tracker.csv`](phase3_evidence_tracker.csv). It carries all 30 Phase 2 rows forward. Web ads.txt URLs are candidate endpoints only and remain unchecked; app-ads.txt endpoints are intentionally blank until the exact app listing and developer domain are established.
