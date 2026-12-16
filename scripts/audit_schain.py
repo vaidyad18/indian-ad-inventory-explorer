@@ -48,14 +48,22 @@ def select_declared_sellers(declared, sample):
     app_identifier = _norm(sample.get("app_identifier"))
     if not prop:
         return set(), "missing_property"
+    property_exists = any(key[0] == prop for key in declared)
+    if not property_exists:
+        return set(), "property_not_found"
     # App samples must carry both fields. Never fall back to a property-only
     # match when an app identity is partially supplied.
     if environment or app_identifier:
         if not environment or not app_identifier:
             return set(), "incomplete_app_scope"
         key = (prop, environment, app_identifier)
-        return declared.get(key, set()), "app_scope"
-    return declared.get((prop, "", ""), set()), "property_scope"
+        if key not in declared:
+            return set(), "scope_not_found"
+        return declared[key], "app_scope"
+    key = (prop, "", "")
+    if key not in declared:
+        return set(), "scope_not_found"
+    return declared[key], "property_scope"
 
 
 def extract_schains(bid_request):
@@ -73,7 +81,7 @@ def extract_schains(bid_request):
             yield str(impression.get("id", index)), ext["schain"]
 
 
-def inspect_schain(schain, declared_pairs):
+def inspect_schain(schain, declared_pairs, declaration_scope_status="matched"):
     ver = str(schain.get("ver", ""))
     complete = schain.get("complete")
     nodes = schain.get("nodes")
@@ -113,6 +121,10 @@ def inspect_schain(schain, declared_pairs):
         status = "incomplete_chain"
     elif problems:
         status = "invalid_or_incomplete_sample"
+    elif not declared_pairs and declaration_scope_status in {
+        "property_not_found", "scope_not_found", "incomplete_app_scope", "missing_property"
+    }:
+        status = "scope_not_found"
     elif any(not node["declared_in_declaration_file"] for node in node_results):
         status = "contains_undeclared_node"
     else:
@@ -164,7 +176,7 @@ def audit_samples(samples_path, declarations_path):
                 continue
 
             for impression_id, schain in chains:
-                status, problems, nodes = inspect_schain(schain, declared_pairs)
+                status, problems, nodes = inspect_schain(schain, declared_pairs, scope_status)
                 matched = sum(node["declared_in_declaration_file"] for node in nodes)
                 results.append({
                     "line_number": line_number, "property": prop,
