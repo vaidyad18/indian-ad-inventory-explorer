@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "source_rows": 30,
+  "qualification_rows": 30,
+  "final_decision_rows": 30,
+  "priority_distribution": {"P1": 11, "P2": 6, "P3": 13},
+  "p1_contact_scopes": 11,
+  "p1_response_tracker_rows": 11,
+  "rate_card_template_rows": 10,
+  "valuation_scenario_rows": 30,
+  "commercially_qualified_rows": 0,
+  "note": "Structural repository checks are defined by scripts/validate_phase3.py. External evidence gates remain open."
+}
