@@ -5,8 +5,8 @@
 
 ## Executive readout
 
-- **10 properties:** shortlist for direct publisher outreach (P1).
-- **7 properties:** conditional shortlist (P2) pending specific audience, inventory or supply-path evidence.
+- **11 properties:** shortlist for direct publisher outreach (P1).
+- **6 properties:** conditional shortlist (P2) pending specific audience, inventory or supply-path evidence.
 - **7 properties:** hold pending proof.
 - **6 properties:** exclude as standalone inventory or until identity is resolved.
 
@@ -27,7 +27,7 @@ The classifications are intentionally conservative. No property is marked **prog
 | Eenadu | Official contacts and historical fixed-package pricing | Obtain FY26-27 rate card and guaranteed impressions |
 | Aaj Tak Web | Publisher audience/media-kit evidence exists | Clarify multiplatform/social versus website-only reach and seller path |
 
-All ten are outreach priorities, not approved inventory.
+All eleven are outreach priorities, not approved inventory.
 
 ## Priority 2 - Conditional shortlist
 
@@ -40,7 +40,6 @@ All ten are outreach priorities, not approved inventory.
 | ZEE5 CTV | CTV ad formats and sales platform evidence | CTV bundle, device-level reach and app-ads |
 | Navbharat Times | Publisher identity and recent seller-file change signals | Live file, sellers.json and schain reconciliation |
 | Live Hindustan | HT Group sales route | Property-specific inventory, reach and rate card |
-| JioHotstar rows | Platform/CTV evidence | Current, device-specific metrics and seller mapping |
 
 ## Hold or exclude
 
