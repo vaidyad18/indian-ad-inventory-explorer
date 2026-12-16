@@ -27,6 +27,14 @@ class AppAdsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit_app_ads.safe_https_url("http://example.com/app-ads.txt")
 
+    def test_sellers_json_index(self):
+        payload = '{"sellers":[{"seller_id":"abc","name":"Publisher","seller_type":"PUBLISHER"}]}'
+        index = audit_app_ads.parse_sellers_json(payload)
+        self.assertEqual(index["abc"][0]["name"], "Publisher")
+
+    def test_duplicate_seller_ids_are_preserved(self):
+        payload = '{"sellers":[{"seller_id":"abc","name":"One"},{"seller_id":"abc","name":"Two"}]}'
+        self.assertEqual(len(audit_app_ads.parse_sellers_json(payload)["abc"]), 2)
 
 if __name__ == "__main__":
     unittest.main()
