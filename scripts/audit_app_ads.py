@@ -84,6 +84,7 @@ def main():
 
     checked = datetime.now(timezone.utc).isoformat()
     endpoints, declarations = [], []
+    sellers_cache = {}
     for target in targets:
         url = target["app_ads_url"].strip()
         base = {
@@ -115,9 +116,40 @@ def main():
                 "error": "",
             })
             for row in parsed:
+                system = row["ad_system_domain"]
+                if system not in sellers_cache:
+                    sellers_url = "https://" + system + "/sellers.json"
+                    try:
+                        seller_response = fetch(sellers_url)
+                        seller_index = parse_sellers_json(seller_response["body"])
+                        seller_host = urlparse(seller_response["final_url"]).hostname or system
+                        safe_seller_host = re.sub(r"[^a-zA-Z0-9.-]+", "_", seller_host)
+                        seller_snapshot = SNAPSHOTS / (safe_seller_host + "_sellers.json")
+                        seller_snapshot.write_text(seller_response["body"], encoding="utf-8")
+                        sellers_cache[system] = {"status": "fetched", "url": seller_response["final_url"], "index": seller_index, "snapshot": str(seller_snapshot.relative_to(ROOT)), "error": ""}
+                    except Exception as seller_exc:
+                        sellers_cache[system] = {"status": "fetch_error", "url": sellers_url, "index": {}, "snapshot": "", "error": type(seller_exc).__name__ + ": " + str(seller_exc)}
+                lookup = sellers_cache[system]
+                matches = lookup["index"].get(row["seller_id"], [])
+                if len(matches) == 1:
+                    match_status, seller = "matched", matches[0]
+                elif len(matches) > 1:
+                    match_status, seller = "duplicate_seller_id", {}
+                elif lookup["status"] != "fetched":
+                    match_status, seller = "sellers_json_unavailable", {}
+                else:
+                    match_status, seller = "seller_id_not_found", {}
                 declarations.append({
-                    **base,
-                    **row,
+                    **base, **row,
+                    "sellers_json_status": lookup["status"],
+                    "sellers_json_url": lookup["url"],
+                    "seller_match_status": match_status,
+                    "seller_name": seller.get("name", ""),
+                    "seller_domain": seller.get("domain", ""),
+                    "seller_type": seller.get("seller_type", ""),
+                    "is_confidential": seller.get("is_confidential", ""),
+                    "sellers_json_snapshot": lookup["snapshot"],
+                    "sellers_json_error": lookup["error"],
                 })
         except Exception as exc:
             endpoints.append({
@@ -143,6 +175,10 @@ def main():
         "endpoints_with_valid_seller_lines": sum(x["status"] == "fetched" for x in endpoints),
         "endpoints_failed": sum(x["status"] == "fetch_error" for x in endpoints),
         "seller_declarations": len(declarations),
+        "seller_ids_matched": sum(x["seller_match_status"] == "matched" for x in declarations),
+        "seller_ids_not_found": sum(x["seller_match_status"] == "seller_id_not_found" for x in declarations),
+        "seller_json_unavailable": sum(x["seller_match_status"] == "sellers_json_unavailable" for x in declarations),
+        "duplicate_seller_ids": sum(x["seller_match_status"] == "duplicate_seller_id" for x in declarations),
         "scope_warning": "A parsed app-ads.txt declaration does not prove app/bundle mapping, India eligibility, sellers.json identity, bid-request routing, delivery or commercial rights.",
     }
     (OUT / "app_ads_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
