@@ -73,6 +73,8 @@ The Navbharat Times third-party change-monitoring lead (DIRECT/RESELLER relation
 The repository now contains:
 - `data/phase3_rate_card_comparison_template.csv` and `scripts/normalize_publisher_quotes.py` for CPM, CPD, CPC and CPCV quote handling.
 - `data/phase3_inventory_valuation_template.csv` and `scripts/calculate_inventory_valuation.py` for Low/Base/High revenue scenarios.
+- `scripts/audit_ads_txt.py` to fetch tracked HTTPS ads.txt endpoints, preserve point-in-time snapshots, parse DIRECT/RESELLER entries and reconcile seller IDs to sellers.json.
+- A manually triggered GitHub Actions workflow at `.github/workflows/supply-chain-audit.yml` to run the live supply-chain audit and retain evidence artifacts.
 - Methodology documents that prohibit inventing impressions from MAU or treating forecasts as guaranteed delivery.
 
 No rate or revenue scenario is populated because current publisher-issued quotes and eligible impression volumes are not available. Third-party directory estimates are not used as publisher quotes.
