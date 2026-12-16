@@ -50,6 +50,17 @@ def parse_app_ads_txt(text):
     return rows
 
 
+def parse_sellers_json(payload):
+    """Index seller objects by seller_id, retaining duplicate IDs."""
+    data = json.loads(payload)
+    sellers = data.get("sellers", []) if isinstance(data, dict) else []
+    index = {}
+    for seller in sellers:
+        if not isinstance(seller, dict) or not seller.get("seller_id"):
+            continue
+        index.setdefault(str(seller["seller_id"]), []).append(seller)
+    return index
+
 def fetch(url):
     safe_https_url(url)
     req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/plain, */*"})
