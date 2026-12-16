@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Reproducible Phase 1 normalizer for the SpendOptix source inventory.
-
-Preserves original source values, parses monthly_users, creates stable source
-row IDs and provisional canonical labels, and marks rows for investigation.
-It does not alter CPM or MAU and does not decide final duplicate consolidation.
-
-Run from the repository root:
-    python scripts/audit_source_data.py
-"""
 import csv
 import re
 import statistics
