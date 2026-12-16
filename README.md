@@ -44,7 +44,7 @@ Start with:
 - `data/phase3_rate_card_comparison_template.csv`: quote capture template.
 - `data/phase3_inventory_valuation_template.csv`: Low/Base/High inventory revenue input scenarios.
 - `research/`: evidence reviews, methodology, outreach and final report.
-- `scripts/`: audit, quote normalization, inventory valuation and validation utilities.
+- `scripts/`: audit, quote normalization, inventory valuation, ads.txt/sellers.json reconciliation and validation utilities.
 - `tests/test_phase3_calculators.py`: unit tests for quote normalization and revenue calculations.
 
 ## Run the tools
@@ -56,6 +56,7 @@ python scripts/audit_source_data.py
 python scripts/normalize_publisher_quotes.py
 python scripts/calculate_inventory_valuation.py
 python scripts/validate_phase3.py
+python scripts/audit_ads_txt.py
 python -m unittest discover -s tests
 ```
 
@@ -64,6 +65,8 @@ The quote normalization script reads `data/phase3_rate_card_comparison_template.
 The inventory valuation script reads `data/phase3_inventory_valuation_template.csv` and writes `data/phase3_inventory_valuation_results.csv`.
 
 The validator checks 30-row source/baseline alignment, unchanged supplied CPM and monthly-user values, decision-register coverage, priority counts, P1 contact/tracker alignment and template row counts. It writes `data/phase3_validation_summary.json`.
+
+The ads.txt audit fetches only HTTPS endpoints already listed in the Phase 3 evidence tracker, stores point-in-time snapshots under `data/supply_chain_audit/snapshots/`, parses DIRECT/RESELLER declarations and reconciles seller IDs to each ad system's sellers.json. It writes endpoint and seller-level CSVs plus a JSON summary. It does not verify actual bid-request schain, India eligibility, traffic quality or commercial rights; app-ads checks remain blocked until the exact developer domain is confirmed.
 
 ## Commercial calculation rules
 
