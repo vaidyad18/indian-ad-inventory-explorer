@@ -5,10 +5,10 @@
 
 ## Executive readout
 
-- **8 properties:** shortlist for direct publisher outreach (P1).
-- **9 properties:** conditional shortlist (P1/P2) pending specific audience, inventory or supply-path evidence.
-- **8 properties:** hold pending proof.
-- **5 properties:** exclude as standalone inventory or until identity is resolved.
+- **10 properties:** shortlist for direct publisher outreach (P1).
+- **7 properties:** conditional shortlist (P2) pending specific audience, inventory or supply-path evidence.
+- **7 properties:** hold pending proof.
+- **6 properties:** exclude as standalone inventory or until identity is resolved.
 
 The classifications are intentionally conservative. No property is marked **programmatically verified** because this research has not completed live seller-ID reconciliation and inspected real bid-request SupplyChain objects for any of the 30 rows.
 
@@ -27,7 +27,7 @@ The classifications are intentionally conservative. No property is marked **prog
 | Eenadu | Official contacts and historical fixed-package pricing | Obtain FY26-27 rate card and guaranteed impressions |
 | Aaj Tak Web | Publisher audience/media-kit evidence exists | Clarify multiplatform/social versus website-only reach and seller path |
 
-*Count note: the executive total above counts ten P1 outreach candidates, not eight. All ten are outreach priorities, not approved inventory.*
+All ten are outreach priorities, not approved inventory.
 
 ## Priority 2 - Conditional shortlist
 
