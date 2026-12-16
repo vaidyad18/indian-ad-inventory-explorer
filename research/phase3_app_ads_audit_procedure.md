@@ -24,6 +24,6 @@ The script fetches only HTTPS URLs explicitly listed in the input CSV, stores po
 - `app_ads_seller_declarations.csv`
 - `app_ads_summary.json`
 
-The parser extracts valid DIRECT and RESELLER declarations. It does not reconcile sellers.json or prove the app identifier is mapped to that file, that a declaration is valid for India, or that a seller appeared in a real bid request. Use actual bid-request schain samples for transaction-path checks.
+The parser extracts valid DIRECT and RESELLER declarations, fetches each declared ad system's sellers.json once, and classifies seller IDs as `matched`, `seller_id_not_found`, `duplicate_seller_id` or `sellers_json_unavailable`. Seller snapshots are retained alongside app-ads snapshots. A match means only that the ID resolves to one seller object in the fetched public file. It does not prove the app identifier is mapped to that file, India eligibility, contractual authorization or that a seller appeared in a real bid request. Use actual bid-request schain samples for transaction-path checks.
 
 A successful HTTP response with zero valid seller lines is recorded separately from a parsed seller file. A failed request is not evidence that the publisher has no authorized sellers.
