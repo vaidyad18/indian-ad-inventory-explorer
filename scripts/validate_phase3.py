@@ -48,9 +48,27 @@ def main():
     priorities = Counter(r["priority"] for r in register)
     qualification_priorities = Counter(r["priority"] for r in qualification)
     require(dict(qualification_priorities) == expected, f"qualification priority distribution mismatch: {dict(qualification_priorities)}")
-    p1_names = [r["property"] for r in register if r["priority"] == "P1"]
-    require([r["property"] for r in contacts] == p1_names, "P1 contacts do not match P1 decision register order")
-    require([r["property"] for r in tracker[1:]] == p1_names, "P1 response tracker does not match P1 decision register order")
+    scope_names = []
+    for row in register:
+        if row["priority"] != "P1":
+            continue
+        name, kind = row["property"], row["inventory_type"]
+        if name == "JioHotstar":
+            scope_names.append(f"JioHotstar {kind}")
+        elif name == "ZEE5: Movies, TV Shows, Series":
+            scope_names.append(f"ZEE5 {kind}")
+        else:
+            scope_names.append({
+                "moneycontrol.com": "Moneycontrol Web",
+                "cricbuzz.com": "Cricbuzz Web",
+                "hindustantimes.com": "Hindustan Times Web",
+                "jagran.com": "Jagran Web",
+                "eenadu.net": "Eenadu Web",
+                "aajtak.in": "Aaj Tak Web",
+                "SAMSUNG TV PLUS": "Samsung TV Plus CTV",
+            }.get(name, name))
+    require([r["property"] for r in contacts] == scope_names, "P1 contacts do not match the final decision register scopes/order")
+    require([r["property"] for r in tracker[1:]] == scope_names, "P1 response tracker does not match final decision register scopes/order")
     require(dict(priorities) == expected, f"priority distribution mismatch: {dict(priorities)}")
     require(all(r["commercially_qualified"] == "No" for r in register),
             "a property is marked commercially qualified without complete external evidence")
