@@ -42,7 +42,7 @@ python scripts/audit_schain.py \
   --declarations /path/to/seller_reconciliation_results.csv
 ```
 
-Output: `data/supply_chain_audit/schain_reconciliation_results.csv`.
+Output: `data/supply_chain_audit/schain_reconciliation_results.csv`. The result preserves the sample's `source_ssp` label. Generate a buyer-facing Markdown summary with `python scripts/report_schain_audit.py`; pass `--input` or `--output` to override the defaults.
 
 A blank sample template is available at `data/supply_chain_audit/schain_sample_intake_template.jsonl`. Replace the example with actual redacted production samples. Never treat the example placeholder node as evidence.
 
