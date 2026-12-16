@@ -16,7 +16,7 @@ Use this template when publisher quotes arrive. It prevents headline CPMs, fixed
 - For CPC, enter CTR as a percentage (for example, 0.5 for 0.5%). The implied CPM is only a modelled equivalent and depends on the CTR definition and measurement.
 - For CPCV, enter completed video views. The script calculates cost per 1,000 completed views, not impression CPM.
 - For CPM, the quoted CPM is retained. Check whether the quote includes targeting, taxes, platform fees and make-goods.
-- The targeting surcharge column is treated as an absolute currency amount for the quoted package, not a percentage. Leave blank if not explicitly quoted.
+- The targeting surcharge column records the publisher's quoted surcharge and is not folded into the normalized metric because its basis may be per impression, per CPM, per package or percentage. Confirm its unit and incorporate it only after the publisher defines the basis.
 - Never compare rows across currencies, inventory scopes, devices, video durations, audience definitions or gross/net bases without normalization and explicit caveats.
 
 ## Run
