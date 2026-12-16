@@ -1,7 +1,7 @@
 # Phase 3 - P1 publisher outreach pack
 
 **Prepared:** 16 December 2026  
-**Purpose:** Request current, comparable, publisher-issued commercial evidence from the ten P1 outreach candidates.
+**Purpose:** Request current, comparable, publisher-issued commercial evidence from the eleven P1 outreach candidates.
 
 This pack is a research aid. No emails have been sent. Contact routes below were checked against official publisher/platform pages where possible. A support inbox or general sales form is labelled as such and is not represented as a named account executive.
 
@@ -10,7 +10,7 @@ This pack is a research aid. No emails have been sent. Contact routes below were
 | Property | Contact / route | Notes |
 |---|---|---|
 | JioHotstar OTT and CTV | `adsmanager.support@jiostar.com` | Official Ads Manager FAQ support/onboarding route; ask for OTT/CTV sales routing. |
-| ZEE5 OTT | `adsmanagersupport@zee5.com` | Ads Manager support route; request India OTT sales contact. |
+| ZEE5 OTT and CTV | `adsmanagersupport@zee5.com` | Ads Manager support route; request separate India OTT and CTV sales contacts and property-specific kits. |
 | Samsung TV Plus | [Samsung Business India sales enquiry form](https://www.samsung.com/in/business/contact-us/) | General business callback form; request Samsung Ads / TV Plus India team. No Ads-specific email verified. |
 | Moneycontrol | `mcsales@nw18.com` | Official advertising queries email. |
 | Cricbuzz | [Official Advertise With Us form](https://cb-prod-web-lb.cricbuzz.com/info/advertise), 080-2679062 | Official ad-sales enquiry form; no direct sales email listed. |
@@ -123,7 +123,7 @@ Thank you,
 
 ## 4. Evidence response tracker
 
-For each publisher response, record:
+For each of the eleven P1 property scopes, record:
 - Date received, contact name, role and publisher domain.
 - Media-kit file/version and validity period.
 - Audience metric, source, date, geography and property/device scope.
