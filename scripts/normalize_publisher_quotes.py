@@ -31,9 +31,7 @@ def calculate(row):
     model = (row.get("rate_model") or "").strip().upper()
     rate = number(row, "quoted_rate")
     guaranteed = number(row, "guaranteed_impressions")
-    expected = number(row, "expected_impressions")
     ctr = number(row, "ctr_percent")
-    completed = number(row, "completed_video_views")
     tax = number(row, "tax_rate_percent")
 
     result = {
