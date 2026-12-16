@@ -106,3 +106,10 @@ Until then, P1 means **contact first**, not **buy now**.
 ## Completion statement
 
 The public-source research and internal Phase 3 deliverables are complete to the extent possible without publisher cooperation or live ad-tech access. The commercial validation itself is **not complete**: the missing items above are external dependencies. The final register deliberately preserves those unknowns and does not award a false pass.
+
+
+## Live supply-chain audit update (16 December 2026)
+
+A manual GitHub Actions run was downloaded and reviewed. Ten tracked ads.txt endpoints were attempted: nine returned HTTP 200 and NewsBytes returned HTTP 403. The nine fetched files contained 11,165 seller declarations. Of these, 7,448 (66.7%) resolved to exactly one seller object in the corresponding fetched sellers.json; 2,224 IDs were not found, 1,347 lookups were unavailable, and 146 IDs were ambiguous because multiple seller objects shared the ID. These are declaration-level diagnostics, not a quality score. An unmatched ID is not proof of fraud, and a match is not proof of transaction routing or India eligibility.
+
+The full interpretation and publisher-level table are in [the live supply-chain audit report](phase3_live_supply_chain_audit_2026-12-16.md). Compact machine-readable results are in [endpoint results](../data/supply_chain_audit/ads_txt_endpoint_results.csv), [property reconciliation summary](../data/supply_chain_audit/phase3_property_reconciliation_summary.csv) and [summary JSON](../data/supply_chain_audit/summary.json). The evidence tracker has been updated for the ten attempted endpoints. No app-ads.txt or bid-request schain validation was completed, so the programmatic activation gate remains unverified for every property.
