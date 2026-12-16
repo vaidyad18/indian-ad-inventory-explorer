@@ -68,7 +68,7 @@ def main():
                 "SAMSUNG TV PLUS": "Samsung TV Plus CTV",
             }.get(name, name))
     require([r["property"] for r in contacts] == scope_names, "P1 contacts do not match the final decision register scopes/order")
-    require([r["property"] for r in tracker[1:]] == scope_names, "P1 response tracker does not match final decision register scopes/order")
+    require([r["property"] for r in tracker] == scope_names, "P1 response tracker does not match final decision register scopes/order")
     require(dict(priorities) == expected, f"priority distribution mismatch: {dict(priorities)}")
     require(all(r["commercially_qualified"] == "No" for r in register),
             "a property is marked commercially qualified without complete external evidence")
