@@ -113,3 +113,12 @@ The public-source research and internal Phase 3 deliverables are complete to the
 A manual GitHub Actions run was downloaded and reviewed. Ten tracked ads.txt endpoints were attempted: nine returned HTTP 200 and NewsBytes returned HTTP 403. The nine fetched files contained 11,165 seller declarations. Of these, 7,448 (66.7%) resolved to exactly one seller object in the corresponding fetched sellers.json; 2,224 IDs were not found, 1,347 lookups were unavailable, and 146 IDs were ambiguous because multiple seller objects shared the ID. These are declaration-level diagnostics, not a quality score. An unmatched ID is not proof of fraud, and a match is not proof of transaction routing or India eligibility.
 
 The full interpretation and publisher-level table are in [the live supply-chain audit report](phase3_live_supply_chain_audit_2026-12-16.md). Compact machine-readable results are in [endpoint results](../data/supply_chain_audit/ads_txt_endpoint_results.csv), [property reconciliation summary](../data/supply_chain_audit/phase3_property_reconciliation_summary.csv) and [summary JSON](../data/supply_chain_audit/summary.json). The evidence tracker has been updated for the ten attempted endpoints. No app-ads.txt or bid-request schain validation was completed, so the programmatic activation gate remains unverified for every property.
+
+
+## Next-stage transaction-path validation tooling
+
+The repository now includes a schain intake template, a validation protocol and `scripts/audit_schain.py`. The utility accepts real, minimally redacted OpenRTB JSONL samples and compares every impression's `imp[].ext.schain.nodes[].(asi,sid)` pair against the matching property's seller declarations from the downloaded audit artifact. It flags missing/invalid fields, incomplete chains and undeclared nodes. It does not fetch bid requests, authenticate sample provenance, establish India eligibility or approve inventory. No actual schain samples have been received or tested yet; this is tooling and a collection protocol only.
+
+- [Schain validation protocol](phase3_schain_validation_protocol.md)
+- [Sample intake template](../data/supply_chain_audit/schain_sample_intake_template.jsonl)
+- [Schain audit script](../scripts/audit_schain.py)
