@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Compare supplied OpenRTB schain samples with publisher ads.txt declarations.
+"""Compare supplied OpenRTB schain samples with ads.txt/app-ads.txt declarations.
 
-Input is JSON Lines: one object per line with a property label and bid_request.
-This is a buyer-side reconciliation aid, not proof of inventory ownership,
-India eligibility, bidstream authenticity, or commercial authorization.
+Input is JSON Lines: one object per line with property and bid_request.
+For app inventory, also supply environment and app_identifier so declarations
+cannot be mixed across mobile, CTV, or different app packages.
+This is a buyer-side comparison, not proof of inventory ownership, India
+eligibility, bidstream authenticity, or commercial authorization.
 """
 import argparse
 import csv
@@ -15,16 +17,45 @@ DEFAULT_DECLARATIONS = ROOT / "data" / "supply_chain_audit" / "seller_reconcilia
 DEFAULT_OUTPUT = ROOT / "data" / "supply_chain_audit" / "schain_reconciliation_results.csv"
 
 
+def _norm(value):
+    return str(value or "").strip().casefold()
+
+
 def load_declared_sellers(path):
+    """Load declarations keyed by property, environment and app identifier.
+
+    Website ads.txt exports may omit environment/app_identifier. App-ads.txt
+    exports include both, and are therefore kept in a separate exact scope.
+    """
     declared = {}
     with Path(path).open(newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle):
-            prop = (row.get("property") or "").strip().casefold()
-            asi = (row.get("ad_system_domain") or "").strip().lower().rstrip(".")
-            sid = (row.get("seller_id") or "").strip()
+            prop = _norm(row.get("property"))
+            environment = _norm(row.get("environment"))
+            app_identifier = _norm(row.get("app_identifier"))
+            asi = str(row.get("ad_system_domain") or "").strip().lower().rstrip(".")
+            sid = str(row.get("seller_id") or "").strip()
             if prop and asi and sid:
-                declared.setdefault(prop, set()).add((asi, sid))
+                key = (prop, environment, app_identifier)
+                declared.setdefault(key, set()).add((asi, sid))
     return declared
+
+
+def select_declared_sellers(declared, sample):
+    """Select only the declaration scope explicitly identified by a sample."""
+    prop = _norm(sample.get("property"))
+    environment = _norm(sample.get("environment"))
+    app_identifier = _norm(sample.get("app_identifier"))
+    if not prop:
+        return set(), "missing_property"
+    # App samples must carry both fields. Never fall back to a property-only
+    # match when an app identity is partially supplied.
+    if environment or app_identifier:
+        if not environment or not app_identifier:
+            return set(), "incomplete_app_scope"
+        key = (prop, environment, app_identifier)
+        return declared.get(key, set()), "app_scope"
+    return declared.get((prop, "", ""), set()), "property_scope"
 
 
 def extract_schains(bid_request):
@@ -75,17 +106,17 @@ def inspect_schain(schain, declared_pairs):
             "hp": hp,
             "seller_name": node.get("name", ""),
             "seller_domain": node.get("domain", ""),
-            "declared_in_ads_txt": is_declared,
+            "declared_in_declaration_file": is_declared,
         })
 
     if complete == 0 or complete is False:
         status = "incomplete_chain"
     elif problems:
         status = "invalid_or_incomplete_sample"
-    elif any(not node["declared_in_ads_txt"] for node in node_results):
+    elif any(not node["declared_in_declaration_file"] for node in node_results):
         status = "contains_undeclared_node"
     else:
-        status = "all_nodes_found_in_ads_txt"
+        status = "all_nodes_found_in_declaration_file"
 
     return status, problems, node_results
 
@@ -101,42 +132,50 @@ def audit_samples(samples_path, declarations_path):
                 sample = json.loads(raw)
             except json.JSONDecodeError as exc:
                 results.append({
-                    "line_number": line_number, "property": "", "sample_id": "",
-                    "impression_id": "", "schain_version": "", "complete": "",
-                    "node_count": 0, "matched_nodes": 0, "unmatched_nodes": 0,
-                    "status": "invalid_json", "problems": str(exc),
-                    "nodes_json": "[]",
+                    "line_number": line_number, "property": "", "environment": "",
+                    "app_identifier": "", "sample_id": "", "impression_id": "",
+                    "schain_version": "", "complete": "", "node_count": 0,
+                    "matched_nodes": 0, "unmatched_nodes": 0,
+                    "declaration_scope_status": "", "status": "invalid_json",
+                    "problems": str(exc), "nodes_json": "[]",
                 })
                 continue
 
+            if not isinstance(sample, dict):
+                sample = {}
             prop = str(sample.get("property", "")).strip()
+            environment = str(sample.get("environment", "")).strip()
+            app_identifier = str(sample.get("app_identifier", "")).strip()
             sample_id = str(sample.get("sample_id", line_number))
+            declared_pairs, scope_status = select_declared_sellers(declared, sample)
             bid_request = sample.get("bid_request", {})
             chains = list(extract_schains(bid_request))
             if not chains:
                 results.append({
                     "line_number": line_number, "property": prop,
+                    "environment": environment, "app_identifier": app_identifier,
                     "sample_id": sample_id, "impression_id": "",
                     "schain_version": "", "complete": "", "node_count": 0,
                     "matched_nodes": 0, "unmatched_nodes": 0,
+                    "declaration_scope_status": scope_status,
                     "status": "schain_missing", "problems": "No imp[].ext.schain found",
                     "nodes_json": "[]",
                 })
                 continue
 
             for impression_id, schain in chains:
-                status, problems, nodes = inspect_schain(
-                    schain, declared.get(prop.casefold(), set())
-                )
-                matched = sum(node["declared_in_ads_txt"] for node in nodes)
+                status, problems, nodes = inspect_schain(schain, declared_pairs)
+                matched = sum(node["declared_in_declaration_file"] for node in nodes)
                 results.append({
                     "line_number": line_number, "property": prop,
+                    "environment": environment, "app_identifier": app_identifier,
                     "sample_id": sample_id, "impression_id": impression_id,
                     "schain_version": schain.get("ver", ""),
                     "complete": schain.get("complete", ""),
                     "node_count": len(nodes), "matched_nodes": matched,
-                    "unmatched_nodes": len(nodes) - matched, "status": status,
-                    "problems": ";".join(problems),
+                    "unmatched_nodes": len(nodes) - matched,
+                    "declaration_scope_status": scope_status,
+                    "status": status, "problems": ";".join(problems),
                     "nodes_json": json.dumps(nodes, separators=(",", ":")),
                 })
     return results
@@ -146,7 +185,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", required=True, help="JSONL file of bid-request samples")
     parser.add_argument("--declarations", default=str(DEFAULT_DECLARATIONS),
-                        help="seller_reconciliation_results.csv from the ads.txt audit artifact")
+                        help="ads.txt or app-ads.txt seller declaration CSV")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     args = parser.parse_args()
 
@@ -167,7 +206,7 @@ def main():
         "impression_schains_audited": len(results),
         "status_counts": counts,
         "output": str(output),
-        "warning": "A declared-node match is only a text comparison. Verify source authenticity, inventory context, geography and contract rights separately.",
+        "warning": "A declaration match is only a text comparison. Verify sample provenance, inventory identity, geography and contract rights separately.",
     }, indent=2))
 
 
