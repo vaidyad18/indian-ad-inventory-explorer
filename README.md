@@ -45,6 +45,7 @@ Start with:
 - `data/phase3_inventory_valuation_template.csv`: Low/Base/High inventory revenue input scenarios.
 - `research/`: evidence reviews, methodology, outreach and final report.
 - `scripts/`: audit, quote normalization, inventory valuation and validation utilities.
+- `tests/test_phase3_calculators.py`: unit tests for quote normalization and revenue calculations.
 
 ## Run the tools
 
@@ -55,6 +56,7 @@ python scripts/audit_source_data.py
 python scripts/normalize_publisher_quotes.py
 python scripts/calculate_inventory_valuation.py
 python scripts/validate_phase3.py
+python -m unittest discover -s tests
 ```
 
 The quote normalization script reads `data/phase3_rate_card_comparison_template.csv` and writes `data/phase3_rate_card_comparison_results.csv`.
