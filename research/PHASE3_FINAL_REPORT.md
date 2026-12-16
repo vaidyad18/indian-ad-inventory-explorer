@@ -77,6 +77,8 @@ The repository now contains:
 
 No rate or revenue scenario is populated because current publisher-issued quotes and eligible impression volumes are not available. Third-party directory estimates are not used as publisher quotes.
 
+Unit tests are provided in `tests/test_phase3_calculators.py` for CPM, CPD, CPC, CPCV and revenue-scenario calculations. The repository validation script checks source/Phase 2 value preservation, all 30 row mappings, priority counts and P1 tracker alignment. Cross-file structural checks were performed during preparation and passed. The Python validator and unit-test suite are included for execution from a local checkout; they are not represented as executed in this hosted repository session.
+
 ## Outreach readiness
 
 The P1 contact list and response tracker now include **11 property scopes**, including separate ZEE5 OTT and CTV requests. Official support contacts and generic enquiry forms are labelled accurately. No outreach has been sent, and no publisher response or quote is implied.
