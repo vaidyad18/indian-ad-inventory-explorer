@@ -177,7 +177,7 @@ def audit_samples(samples_path, declarations_path):
             except json.JSONDecodeError as exc:
                 results.append({
                     "line_number": line_number, "property": "", "environment": "",
-                    "app_identifier": "", "sample_id": "", "impression_id": "",
+                    "app_identifier": "", "source_ssp": "", "sample_id": "", "impression_id": "",
                     "schain_version": "", "complete": "", "node_count": 0,
                     "matched_nodes": 0, "unmatched_nodes": 0,
                     "declaration_scope_status": "", "sample_validation_status": "not_checked", "sample_validation_errors": "", "status": "invalid_json",
@@ -192,6 +192,7 @@ def audit_samples(samples_path, declarations_path):
             prop = str(sample.get("property", "")).strip()
             environment = str(sample.get("environment", "")).strip()
             app_identifier = str(sample.get("app_identifier", "")).strip()
+            source_ssp = str(sample.get("source_ssp", "")).strip()
             sample_id = str(sample.get("sample_id", line_number))
             declared_pairs, scope_status = select_declared_sellers(declared, sample)
             bid_request = sample.get("bid_request", {})
@@ -200,6 +201,7 @@ def audit_samples(samples_path, declarations_path):
                 results.append({
                     "line_number": line_number, "property": prop,
                     "environment": environment, "app_identifier": app_identifier,
+                    "source_ssp": source_ssp,
                     "sample_id": sample_id, "impression_id": "",
                     "schain_version": "", "complete": "", "node_count": 0,
                     "matched_nodes": 0, "unmatched_nodes": 0,
@@ -219,6 +221,7 @@ def audit_samples(samples_path, declarations_path):
                 results.append({
                     "line_number": line_number, "property": prop,
                     "environment": environment, "app_identifier": app_identifier,
+                    "source_ssp": source_ssp,
                     "sample_id": sample_id, "impression_id": impression_id,
                     "schain_version": schain.get("ver", ""),
                     "complete": schain.get("complete", ""),
