@@ -84,7 +84,7 @@ def extract_owner_manager_domains(metadata):
             country = parts[1].upper() if len(parts) > 1 else ""
             if host and (not country or re.fullmatch(r"[A-Z]{2}", country)):
                 managers.append({"domain": host, "country": country})
-    return sorted(set(owners)), managers
+    return owners[:1], managers
 
 def assess_owner_manager_alignment(seller, metadata, country="IN"):
     """Compare seller domain with explicit owner and applicable manager domains; review signal only."""
