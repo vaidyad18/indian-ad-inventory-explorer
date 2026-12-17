@@ -47,6 +47,29 @@ class EvidenceScoringTests(unittest.TestCase):
         self.assertEqual(scores[1]["commercially_qualified"], "No")
         self.assertTrue(scores[1]["key_gaps"])
 
+    def test_property_scope_caveat_caps_broad_annual_report_mau_match(self):
+        source = {
+            "source_row_number": "3", "source_property_name": "ZEE5",
+            "source_type": "OTT", "evidence_confidence": "high",
+            "phase2_status": "verified_ad_formats_and_pricing_models",
+            "verified_evidence_and_findings": "Annual report reports 800M monthly unique reach.",
+            "audience_metric_assessment": "This is not ZEE5 app MAU; do not attribute group-wide reach to ZEE5.",
+        }
+        result = score_record(source, {})
+        self.assertLessEqual(result["audience_score_25"], 8)
+
+    def test_advertising_confirmation_does_not_imply_current_rate_card(self):
+        source = {
+            "source_row_number": "4", "source_property_name": "Example Publisher",
+            "source_type": "Web", "evidence_confidence": "high",
+            "phase2_status": "publisher_advertising_confirmed",
+            "verified_evidence_and_findings": "Official advertising page confirms sales contact; no numeric rate card.",
+        }
+        result = score_record(source, {})
+        self.assertEqual(result["commercial_score_15"], 6)
+        self.assertIn("Current comparable property-specific CPM/package terms still require confirmation",
+                      result["key_gaps"])
+
 
 if __name__ == "__main__":
     unittest.main()
