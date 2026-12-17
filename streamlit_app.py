@@ -183,9 +183,9 @@ def property_matches(record: pd.Series, filters: dict, include_excluded: bool) -
             return False
     if filters["geographies"] and selected_geo_share(record, filters["geographies"]) <= 0:
         return False
-    floor = active_floor(record, filters["environments"])
+    cpm = active_cpm(record, filters["environments"])
     low, high = filters["floor_range"]
-    if floor < low or floor > high:
+    if cpm < low or cpm > high:
         return False
     for selected_key, field in (("gender", "gender_pct"), ("age", "age_pct"), ("income", "income_pct")):
         if filters[selected_key] and normalised_share(record, field, filters[selected_key]) <= 0:
@@ -207,7 +207,7 @@ def active_filter_summary(filters: dict) -> list[str]:
         if filters[key]:
             labels.extend(f"{label}: {v}" for v in filters[key])
     low, high = filters["floor_range"]
-    labels.append(f"Floor CPM: ₹{low}–₹{high}")
+    labels.append(f"CPM: ₹{low}–₹{high}")
     if filters["premium_video_only"]:
         labels.append("Premium-video candidate")
     return labels
@@ -221,6 +221,7 @@ def make_result(record: pd.Series, filters: dict) -> dict:
     metros = parse_json(record.get("metro_distribution_pct"))
     return {
         "Property": record["property_name"],
+        "Type": ", ".join(split_values(record["source_types"])),
         "Environment": ", ".join(split_values(record["environments"])),
         "Platform": ", ".join(split_values(record["platforms"])),
         "Media type": ", ".join(split_values(record["media_types"])) or "Not sellable",
@@ -359,7 +360,7 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
         return
 
     st.markdown("#### Matching inventory")
-    sort_columns = [c for c in frame.columns if c not in {"_property_id", "_metro_reach", "Property", "Environment", "Platform", "Media type", "Content category", "Languages", "Status"}]
+    sort_columns = [c for c in frame.columns if c not in {"_property_id", "_metro_reach", "Property", "Environment", "Platform", "Media type", "Content category", "Languages", "Status", "Type"}]
     sort_col = st.selectbox("Sort results by", sort_columns, index=sort_columns.index("Filtered reach"))
     direction = st.radio("Order", ["Descending", "Ascending"], horizontal=True)
     frame = frame.sort_values(sort_col, ascending=(direction == "Ascending"), kind="stable").reset_index(drop=True)
@@ -423,7 +424,7 @@ def main() -> None:
         "income": list(parse_json(inventory.iloc[0]["income_pct"]).keys()),
         "affinities": sorted({v for x in inventory["affinities"] for v in split_values(x)}),
     }
-    max_floor = max(300, int(inventory["floor_cpm_inr"].max() // 10 * 10 + 10))
+    max_floor = max(300, int(inventory["source_cpm_inr_min"].max() // 10 * 10 + 10))
     default_values = {
         "filter_platforms": [], "filter_media": [], "filter_environments": [],
         "filter_geographies": [], "filter_categories": [], "filter_languages": [],
@@ -458,7 +459,7 @@ def main() -> None:
                 "filter_income": [],
                 "filter_affinities": [],
                 "filter_floor": (0, min(250, max_floor)),
-                "filter_premium": False,
+                "filter_premium": True,
                 "filter_excluded": False,
             }
             for key, value in presets.items():
@@ -467,11 +468,11 @@ def main() -> None:
                 "platforms": [], "media_types": ["Video"], "environments": ["OTT","CTV","App"],
                 "geographies": ["Top 8 metros"], "categories": [], "languages": ["Hindi","English"],
                 "gender": ["Female"], "age": ["25-34"], "income": [], "affinities": [],
-                "floor_range": (0, min(250, max_floor)), "premium_video_only": False,
+                "floor_range": (0, min(250, max_floor)), "premium_video_only": True,
             }
             st.rerun()
     with top_b:
-        st.caption('Preset: women aged 25–34 in the Top 8 metros, Hindi/English, video inventory, and floor CPM up to ₹250. This operationalizes the brief’s test scenario.')
+        st.caption('Preset: women aged 25–34 in the Top 8 metros, Hindi OR English, premium video inventory, and source CPM below ₹250, as specified in the evaluation scenario.')
 
     if st.button("Clear all filters", use_container_width=False):
         for key, value in default_values.items():
@@ -501,7 +502,7 @@ def main() -> None:
         with row2[1]:
             st.multiselect("Language(s)", all_values["languages"], key="filter_languages")
         with row2[2]:
-            st.slider("Floor CPM range (₹)", 0, max_floor, key="filter_floor", step=5)
+            st.slider("Source CPM range (₹)", 0, max_floor, key="filter_floor", step=5)
 
         st.markdown("**Audience filters**")
         row3 = st.columns(4)
@@ -609,7 +610,7 @@ def main() -> None:
             - **Confidence:** describes confidence in the evidence/method, not the certainty of a modeled user's identity.
             - **Reach:** multiplies the source monthly-user input by estimated geography and selected demographic shares. It is not impressions, ad-addressable reach or deduplicated cross-property reach.
             - **Commercial status:** no property is marked commercially qualified unless the decision register contains that approval. The current register does not qualify any row for activation.
-            - **Filters:** selections within one field use OR; separate fields use AND. Filter controls retain their values until Apply or Clear all.
+            - **Filters:** selections within one field use OR; separate fields use AND. Filter controls retain their values until Apply or Clear all. The evaluation preset filters on source CPM, while estimated floor CPM remains visible separately.
             """
         )
     st.caption("Built for the SpendOptix Product Owner take-home assignment. Estimates are planning hypotheses and should be replaced with publisher/panel evidence when available.")
