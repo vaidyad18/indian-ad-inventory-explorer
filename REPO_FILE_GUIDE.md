@@ -28,6 +28,7 @@ The repository grew as a research workspace before the actual planner app was cr
 - scripts/validate_phase3.py: validates source-row joins and supporting Phase 3 registers.
 - tests/test_source_normalization.py, tests/test_csv_structure_validation.py: regression tests for normalization and CSV/source-row integrity.
 - tests/test_explorer_data.py: validates the canonical explorer dataset, percentage totals, floors, language coverage and source-row preservation.
+- tests/test_explorer_ui_logic.py: validates floor-CPM filtering and exact reconciliation of gender, age and income user counts to filtered reach.
 
 ## Phase 2 / Phase 3 evidence (not directly loaded by the app)
 
@@ -57,7 +58,8 @@ The repository grew as a research workspace before the actual planner app was cr
 
 ## Automation
 
-- .github/workflows/phase3-validation.yml: Phase 3 validation on relevant pull requests or manual dispatch. It no longer runs on every push.
+- .github/workflows/explorer-validation.yml: builds the canonical dataset, runs all tests, checks Python syntax and smoke-tests Streamlit startup on relevant pull requests or manual dispatch.
+- .github/workflows/phase3-validation.yml: Phase 3 validation on relevant pull requests or manual dispatch, including the shared Streamlit/pandas dependencies needed by the full test suite. It no longer runs on every push.
 - .github/workflows/supply-chain-audit.yml: manual network audit only. It can produce errors when public endpoints rate-limit or block CI; those fetch outcomes are evidence, not necessarily code defects.
 
 ## Why there are many files
