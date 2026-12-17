@@ -44,7 +44,7 @@ def assess_seller_record(seller):
 
 def assess_relationship_consistency(relationship, seller):
     """Compare ads.txt relationship with sellers.json seller_type as a review signal only."""
-    if not isinstance(seller, dict):
+    if not isinstance(seller, dict) or not seller:
         return "not_assessed"
     seller_type = str(seller.get("seller_type") or "").strip().upper()
     relationship = str(relationship or "").strip().upper()
