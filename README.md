@@ -38,7 +38,7 @@ Start with:
 - `data/phase2_inventory_review.csv`: row-level Phase 2 evidence baseline, including original CPM and monthly-user values.
 - `data/phase3_evidence_tracker.csv`: Phase 3 evidence requirements and notes for all 30 rows.
 - `data/phase3_commercial_qualification_matrix.csv`: buyer-side priority and disposition for all 30 rows.
-- `data/phase3_final_decision_register.csv`: final per-row evidence gates and activation decision.
+- `data/phase3_final_decision_register.csv`: final per-row evidence gates and activation decision.\n- `data/phase3_public_rate_benchmarks.csv`: dated public OTT/CTV price observations, normalized CPMs and scope caveats.\n- `research/phase3_ott_ctv_audience_and_rate_benchmarks_2026-12-17.md`: India OTT/CTV audience context and buyer-side rate benchmark interpretation.
 - `data/phase3_p1_publisher_outreach_contacts.csv`: official P1 enquiry routes.
 - `data/phase3_p1_publisher_response_tracker.csv`: empty tracker for actual publisher responses.\n- `data/phase3_schain_sample_request_tracker.csv`: P1 tracker for requesting and validating real OpenRTB schain samples.
 - `data/phase3_rate_card_comparison_template.csv`: quote capture template.
