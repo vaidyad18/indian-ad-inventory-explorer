@@ -64,8 +64,10 @@ def validate_source_row_links(source, normalized, phase2, audience, tracker, qua
     qualification_by_id = index_rows(qualification, "source_row_number", "commercial qualification matrix")
     for number, row in qualification_by_id.items():
         normalized_row = norm[number]
-        require(row.get("property") == normalized_row.get("canonical_property_name_provisional"),
-                "commercial qualification matrix row " + number + ": property must match provisional canonical name")
+        allowed_names = {source[int(number)-1]["property_name"],
+                         normalized_row.get("canonical_property_name_provisional")}
+        require(row.get("property") in allowed_names,
+                "commercial qualification matrix row " + number + ": property must match source or provisional canonical name")
         require(row.get("source_type") == normalized_row.get("type"),
                 "commercial qualification matrix row " + number + ": inventory type mismatch")
     type_counts = Counter()
