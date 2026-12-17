@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from validate_phase3 import read_csv
+from validate_phase3 import read_csv, index_rows
 
 
 class CsvStructureValidationTests(unittest.TestCase):
@@ -30,6 +30,14 @@ class CsvStructureValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "duplicate column names"):
             self.read_text("name,name\nA,B\n")
 
+    def test_duplicate_source_row_keys_are_rejected(self):
+        with self.assertRaisesRegex(SystemExit, "duplicate source_row_number=1"):
+            index_rows([{"source_row_number": "1"}, {"source_row_number": "1"}],
+                       "source_row_number", "test register")
+
+    def test_blank_source_row_keys_are_rejected(self):
+        with self.assertRaisesRegex(SystemExit, "blank source_row_number"):
+            index_rows([{"source_row_number": ""}], "source_row_number", "test register")
     def test_empty_csv_is_rejected(self):
         with self.assertRaisesRegex(SystemExit, "CSV is empty"):
             self.read_text("")
