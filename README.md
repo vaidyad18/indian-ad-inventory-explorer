@@ -18,7 +18,7 @@ python scripts/build_explorer_data.py
 streamlit run streamlit_app.py
 ```
 
-The app runs locally at the URL printed by Streamlit (normally http://localhost:8501). It can also build `data/explorer_inventory.csv` automatically on first launch if that generated file is absent.
+The app runs locally at the URL printed by Streamlit (normally http://localhost:8501). It can also build `data/explorer_inventory.csv` automatically on first launch if that generated file is absent. See [DEPLOYMENT.md](DEPLOYMENT.md) for Streamlit Community Cloud setup and the final pre-share checklist.
 
 ## What the explorer does
 
