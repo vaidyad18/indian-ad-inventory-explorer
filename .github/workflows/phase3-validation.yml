@@ -12,6 +12,7 @@ on:
       - "data/phase3_audience_evidence_register.csv"
       - "data/phase3_*.csv"
       - "research/phase3_*.md"
+      - "research/PHASE3_*.md"
       - "PHASE3_DUE_DILIGENCE.md"
       - "scripts/validate_phase3.py"
       - "tests/**"

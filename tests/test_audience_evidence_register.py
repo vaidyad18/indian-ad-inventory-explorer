@@ -35,11 +35,11 @@ class AudienceEvidenceRegisterTests(unittest.TestCase):
         jagran = next(row for row in self.rows if row["source_row_number"] == "28")
         aajtak = next(row for row in self.rows if row["source_row_number"] == "30")
         self.assertIn("portfolio", jagran["permitted_use"].lower())
-        self.assertIn("do not label", aajtak["permitted_use"].lower())
+        self.assertIn("150m is not website-only mau", aajtak["permitted_use"].lower())
 
     def test_jiohotstar_annual_report_conflict_is_explicit(self):
         jio = self.rows[0]
-        self.assertEqual(jio["audience_evidence_status"], "conflicting_publisher_reporting")
+        self.assertEqual(jio["audience_evidence_status"], "conflicting_publisher_and_third_party_reporting")
         self.assertIn("451M", jio["public_metric_or_claim"])
         self.assertIn("114M", jio["public_metric_or_claim"])
 
