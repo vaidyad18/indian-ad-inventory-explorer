@@ -240,3 +240,12 @@ A quote intake template and deterministic normalization script have been added: 
 ## Buyer-side offer evaluation model
 
 Added `data/phase3_buyer_evaluation_template.csv`, `scripts/evaluate_publisher_offers.py`, `tests/test_buyer_offer_evaluation.py`, and `research/phase3_buyer_offer_evaluation_methodology.md`. The model weights India audience (25%), price (20%), delivery (20%), supply chain (20%), commercial terms (10%), and format/targeting (5%). It requires explicit passes for India inventory rights, delivery reporting, authorized supply-chain path and written commercial terms; a high numerical score cannot override a failed or pending gate. The template intentionally contains blank ratings and pending gates. No buyer scores or new commercial qualifications are claimed until actual offer evidence is entered and reviewed.
+
+
+## Public audience and web traffic update (17 December 2026)
+
+A six-domain November 2026 Semrush Traffic Analytics benchmark has been added in [the structured dataset](../data/phase3_web_traffic_benchmarks.csv) and [the research memo](phase3_public_audience_traffic_review_2026-12-17.md). The six domains are Cricbuzz, Aaj Tak, Moneycontrol, Jagran, Hindustan Times and Eenadu. The dataset retains all-country visits, India share, estimated India visits and device mix. These are third-party estimated visits, not unique visitors, MAU, reach or ad impressions; they must not replace Comscore or publisher metrics.
+
+The same memo clarifies current public OTT/CTV context: JioHotstar's conflicting FY26 audience claims; ZEE5's FY26 streaming minutes and wider Zee omni-channel reach; ZEE5's reported connected-device footprint; Ormax's India market-level OTT/CTV audience universe; and Samsung's TRAI disclosure about TV Plus identity and ad control. These measures remain distinct and do not create a property-level ad-impression forecast.
+
+The P1 order is retained as an evidence-readiness/buyer-workflow ranking, not a reach ranking. Raw traffic estimates do not justify reordering without comparable unique-user, sellable-impression, quote and delivery evidence. No publisher outreach was sent. Commercial qualification remains 0/30.
