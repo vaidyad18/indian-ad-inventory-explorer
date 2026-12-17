@@ -77,13 +77,13 @@ The brief states that a score of **70/100 or higher** advances to the walkthroug
 
 ## Validation already completed
 
-Phase 4 PR #6 was merged into `main`. Its Explorer validation workflow passed:
-- canonical explorer data build;
-- complete unit-test suite;
-- Streamlit app syntax check;
-- Streamlit startup smoke test.
+Phase 4 PR #6 and PR #7 were merged into `main`. PR #7 adds regression coverage for the exact evaluation brief and the distinction between source CPM and estimated floor CPM. Both required GitHub Actions workflows passed on PR #7 head commit `b3da45c6be0c299246a63f219a39b0193c033f5f`:
+- **Explorer validation**: canonical explorer data build, complete unit-test suite, Python syntax check and Streamlit startup smoke test;
+- **Phase 3 validation**: source-row integrity, evidence scoring, buyer dashboard and commercial calculator regression checks.
 
-This verifies the app build and automated checks. It does not prove public hosting, real-world audience accuracy or publisher inventory availability. The Phase 3 validation workflow passed on the preceding public-only research change; Phase 4 did not change the Phase 3 evidence/calculator code.
+The evaluation-brief regression asserts that JioHotstar and ZEE5 match the configured filters and that their estimated floor CPM is below ₹250. It also asserts that JioHotstar's source CPM and estimated floor CPM remain distinct and ordered correctly. Samsung TV Plus is excluded by the current estimated floor-CPM threshold. These are tests of the implemented model, not proof that the modeled audiences or prices are factually accurate.
+
+This verifies the app build and automated checks. It does not prove public hosting, real-world audience accuracy or publisher inventory availability.
 
 ## Remaining Phase 4 exit criteria
 
