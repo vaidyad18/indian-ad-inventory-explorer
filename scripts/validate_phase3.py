@@ -32,6 +32,12 @@ def require(condition, message):
         raise SystemExit("FAIL: " + message)
 
 def main():
+    # Parse every data CSV, not only the files used in the checks below.
+    data_csv_files = sorted((ROOT / "data").glob("*.csv"))
+    require(bool(data_csv_files), "no CSV files found under data/")
+    for csv_path in data_csv_files:
+        read_csv(csv_path)
+
     source = read_csv(ROOT / "data/source_inventory.csv")
     phase2 = read_csv(ROOT / "data/phase2_inventory_review.csv")
     qualification = read_csv(ROOT / "data/phase3_commercial_qualification_matrix.csv")
