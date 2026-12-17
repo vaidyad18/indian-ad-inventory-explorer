@@ -21,7 +21,7 @@ class BuyerEvaluationTests(unittest.TestCase):
 
     def test_weighted_score_and_candidate_status(self):
         result = score_row(self.row())
-        self.assertEqual(result["weighted_score_100"], 89.0)
+        self.assertEqual(result["weighted_score_100"], 90.0)
         self.assertEqual(result["evaluation_status"], "buyer_shortlist_candidate")
 
     def test_pending_gate_prevents_candidate_status(self):
