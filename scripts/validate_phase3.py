@@ -111,6 +111,7 @@ def main():
 
     src_names = [r["property_name"] for r in source]
     validate_source_row_links(source, normalized, phase2, audience, evidence_tracker, qualification, register)
+    norm = index_rows(normalized, "source_row_number", "normalized inventory")
     require([r["source_property_name"] for r in phase2] == src_names, "Phase 2 baseline names/order differ from source inventory")
     for i, (src, baseline) in enumerate(zip(source, phase2), start=1):
         require(src["property_name"] == baseline["source_property_name"], f"row {i}: source property changed")
