@@ -2,6 +2,7 @@
 """Score inventory evidence coverage; this is not a media-quality or activation score."""
 import argparse
 import csv
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +59,13 @@ def score_record(source, tracker=None):
         audience = 2
     elif "audience" in evidence and ("claim" in evidence or "users" in evidence):
         audience = 5
-    if "not india mau" in evidence or "not independently validated" in evidence or "not india" in evidence:
+    # Explicit scope caveats override broad keyword matches such as annual report + MAU.
+    if (re.search(r"\bnot\b.{0,80}\b(mau|monthly active users|monthly unique visitors)\b", evidence)
+            or "not independently validated" in evidence
+            or "not india" in evidence
+            or "not property-specific" in evidence
+            or "not app-only" in evidence
+            or "not website-only" in evidence):
         audience = min(audience, 8)
     if "downloads are" in evidence or "downloads not" in evidence or "cumulative" in evidence:
         audience = min(audience, 3)
@@ -71,14 +78,16 @@ def score_record(source, tracker=None):
     if "rate_card_available" in status:
         commercial = 12
     elif "publisher_advertising_confirmed" in status or "publisher_media_kit" in status:
-        commercial = 10
-    elif "advertising_contact_confirmed" in status:
         commercial = 8
+    elif "advertising_contact_confirmed" in status:
+        commercial = 6
     elif "pricing_models" in status or "third_party_rates" in status:
-        commercial = 5
+        commercial = 4
     elif "publisher" in status:
         commercial = 3
-    if "no numeric" in evidence or "rate card" in evidence and "not" in evidence:
+    if "package_pricing_not_cpm" in status:
+        commercial = min(commercial, 8)
+    if "no numeric" in evidence or ("rate card" in evidence and "not" in evidence):
         commercial = min(commercial, 6)
     if "aggregator" in status or "device_or_distribution" in status or "blocking_product" in status:
         commercial = 0
@@ -103,7 +112,10 @@ def score_record(source, tracker=None):
     total = identity + inventory + audience + commercial + supply_score
     blockers = []
     if audience < 12: blockers.append("India audience metric not sufficiently comparable")
-    if commercial < 8: blockers.append("Current property-specific commercial terms missing")
+    if commercial < 8:
+        blockers.append("Publisher buying route or pricing evidence is weak")
+    if "rate_card_available" not in status or "package_pricing_not_cpm" in status:
+        blockers.append("Current comparable property-specific CPM/package terms still require confirmation")
     if supply_score < 11: blockers.append("Public seller path incomplete and/or no production schain")
     if "ctv" in prop_type: blockers.append("Exact CTV bundle and India scope require validation")
     if any(x in status for x in ("aggregator", "device_or_distribution", "blocking_product", "ambiguous")):
