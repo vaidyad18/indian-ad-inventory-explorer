@@ -79,6 +79,26 @@ def parse_sellers_json(payload):
         index.setdefault(seller_id.strip(), []).append(seller)
     return index
 
+def assess_seller_record(seller):
+    """Classify public seller-object completeness without changing ID matching."""
+    if not isinstance(seller, dict):
+        return "not_assessed"
+    seller_type = str(seller.get("seller_type") or "").strip().upper()
+    if seller_type not in {"PUBLISHER", "INTERMEDIARY", "BOTH"}:
+        return "invalid_or_missing_seller_type"
+    confidential = seller.get("is_confidential")
+    if not isinstance(confidential, bool):
+        return "invalid_or_missing_confidentiality_flag"
+    name_present = bool(str(seller.get("name") or "").strip())
+    domain_present = bool(str(seller.get("domain") or "").strip())
+    if confidential:
+        if name_present and domain_present:
+            return "confidential_flag_with_public_identity_fields"
+        return "confidential_identity_fields_withheld"
+    if not name_present or not domain_present:
+        return "incomplete_nonconfidential_record"
+    return "complete_nonconfidential_record"
+
 def safe_https_url(url):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
@@ -200,6 +220,7 @@ def main():
                 "seller_name": seller.get("name", ""),
                 "seller_domain": seller.get("domain", ""),
                 "seller_type": seller.get("seller_type", ""),
+                "seller_record_quality": assess_seller_record(seller) if match_status == "matched" else "not_assessed",
                 "is_confidential": seller.get("is_confidential", ""),
                 "checked_at_utc": checked_at,
                 "sellers_json_snapshot": lookup["snapshot"],
