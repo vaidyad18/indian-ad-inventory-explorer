@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "data" / "phase2_inventory_review.csv"
 DEFAULT_TRACKER = ROOT / "data" / "phase3_evidence_tracker.csv"
+DEFAULT_AUDIENCE = ROOT / "data" / "phase3_audience_evidence_register.csv"
 DEFAULT_OUTPUT = ROOT / "data" / "phase3_evidence_scores.csv"
 DEFAULT_REPORT = ROOT / "research" / "phase3_evidence_scoring_report.md"
 
@@ -15,7 +16,7 @@ def read_csv(path):
     with Path(path).open(newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle))
 
-def score_record(source, tracker=None):
+def score_record(source, tracker=None, audience_record=None):
     tracker = tracker or {}
     status = (source.get("phase2_status") or "").lower()
     confidence = (source.get("evidence_confidence") or "").lower()
@@ -48,32 +49,32 @@ def score_record(source, tracker=None):
     if "ad formats" in evidence and inventory:
         inventory = min(20, inventory + 2)
 
-    audience = 0
-    if "comscore" in evidence and any(x in evidence for x in ("march 2026", "2026", "2025", "2024")):
-        audience = 17
-    elif "annual report" in evidence and ("monthly active" in evidence or "mau" in evidence):
-        audience = 18
-    elif "google analytics" in evidence or "monthly active users" in evidence or "average monthly" in evidence:
-        audience = 12
-    elif "downloads" in evidence:
-        audience = 2
-    elif "audience" in evidence and ("claim" in evidence or "users" in evidence):
-        audience = 5
-    # Explicit scope caveats override broad keyword matches such as annual report + MAU.
-    if (re.search(r"\bnot\b.{0,80}\b(mau|monthly active users|monthly unique visitors)\b", evidence)
-            or "not independently validated" in evidence
-            or "not india" in evidence
-            or "not property-specific" in evidence
-            or "not app-only" in evidence
-            or "not website-only" in evidence):
-        audience = min(audience, 8)
-    if "downloads are" in evidence or "downloads not" in evidence or "cumulative" in evidence:
-        audience = min(audience, 3)
+    # Audience credit comes only from the dedicated, row-matched audience register.
+    # Free-text notes remain visible for review but cannot independently earn points.
+    audience_status = (audience_record or {}).get("audience_evidence_status", "").strip().lower()
+    audience_points = {
+        "property_specific_comscore_web_metric": 17,
+        "property_specific_comscore_app_metric": 17,
+        "property_specific_first_party_mau": 16,
+        "property_specific_ga_metric": 12,
+        "historical_publisher_ctv_claim": 8,
+        "publisher_multiplatform_comscore_metric": 8,
+        "publisher_portfolio_comscore_metric": 8,
+        "conflicting_publisher_reporting": 6,
+        "third_party_claim_unverified": 2,
+        "download_proxy_only": 2,
+    }
+    audience = audience_points.get(audience_status, 0)
+    scope = (audience_record or {}).get("geography_and_environment_scope", "").lower()
+    assessment = (audience_record or {}).get("verification_assessment", "").lower()
+    if any(term in scope for term in ("global", "not india", "india scope not verified", "india audience unproven")):
+        audience = min(audience, 2)
+    if any(term in assessment for term in ("not independently validated", "not a monthly audience", "no audience metric", "unverified", "not property-specific")):
+        audience = min(audience, 5)
     if any(x in status for x in ("aggregator", "device_or_distribution", "blocking_product", "ambiguous")):
         audience = 0
-    if prop_type == "ctv" and "android mobile" in evidence:
+    if prop_type == "ctv" and "android" in scope:
         audience = min(audience, 4)
-
     commercial = 0
     if "rate_card_available" in status:
         commercial = 12
@@ -136,20 +137,29 @@ def score_record(source, tracker=None):
         "key_gaps": "; ".join(dict.fromkeys(blockers)) or "Production delivery evidence still required",
     }
 
-def build_scores(sources, trackers):
+def build_scores(sources, trackers, audience_rows=None):
+    audience_rows = audience_rows or []
     source_ids = [str(row.get("source_row_number", "")).strip() for row in sources]
     tracker_ids = [str(row.get("source_row_number", "")).strip() for row in trackers]
-    if any(not value for value in source_ids + tracker_ids):
-        raise ValueError("Source and tracker rows must have non-blank source_row_number values")
+    audience_ids = [str(row.get("source_row_number", "")).strip() for row in audience_rows]
+    if any(not value for value in source_ids + tracker_ids + audience_ids):
+        raise ValueError("Source, tracker and audience rows must have non-blank source_row_number values")
     if len(set(source_ids)) != len(source_ids):
         raise ValueError("Duplicate source_row_number in source records")
     if len(set(tracker_ids)) != len(tracker_ids):
         raise ValueError("Duplicate source_row_number in evidence tracker")
+    if len(set(audience_ids)) != len(audience_ids):
+        raise ValueError("Duplicate source_row_number in audience evidence register")
     if set(source_ids) != set(tracker_ids):
         missing = sorted(set(source_ids) - set(tracker_ids))
         unexpected = sorted(set(tracker_ids) - set(source_ids))
         raise ValueError(f"Evidence tracker row coverage mismatch; missing={missing}, unexpected={unexpected}")
+    if audience_rows and set(source_ids) != set(audience_ids):
+        missing = sorted(set(source_ids) - set(audience_ids))
+        unexpected = sorted(set(audience_ids) - set(source_ids))
+        raise ValueError(f"Audience evidence row coverage mismatch; missing={missing}, unexpected={unexpected}")
     by_row = {str(x["source_row_number"]).strip(): x for x in trackers}
+    audience_by_row = {str(x["source_row_number"]).strip(): x for x in audience_rows}
     for source in sources:
         number = str(source["source_row_number"]).strip()
         tracker = by_row[number]
@@ -157,7 +167,13 @@ def build_scores(sources, trackers):
             raise ValueError(f"Source row {number}: tracker property does not match Phase 2")
         if tracker.get("source_type") != source.get("source_type"):
             raise ValueError(f"Source row {number}: tracker inventory type does not match Phase 2")
-    return [score_record(row, by_row[str(row["source_row_number"]).strip()]) for row in sources]
+        if audience_rows:
+            audience = audience_by_row[number]
+            if audience.get("property") != source.get("source_property_name"):
+                raise ValueError(f"Source row {number}: audience property does not match Phase 2")
+            if audience.get("inventory_type") != source.get("source_type"):
+                raise ValueError(f"Source row {number}: audience inventory type does not match Phase 2")
+    return [score_record(row, by_row[str(row["source_row_number"]).strip()], audience_by_row.get(str(row["source_row_number"]).strip())) for row in sources]
 
 def build_report(scores):
     lines = [
@@ -193,7 +209,7 @@ def build_report(scores):
         "4. Genuine production OpenRTB schain samples for programmatic supply.",
         "5. Independent delivery-quality evidence: viewability/VTR, IVT, frequency, and reporting.",
         "", "## Method limitations", "",
-        "The model uses Phase 2 source classifications and Phase 3 evidence-tracker notes. It does not crawl or independently revalidate every source at run time. Rules are deliberately conservative and use text/status categories; scores are triage aids, not statistical probabilities. Changes to source descriptions can change scores. All original source CPM and monthly-user fields remain untouched.",
+        "The model uses Phase 2 classifications, Phase 3 supply-chain status and the dedicated row-matched audience evidence register. Audience points come from its controlled audience_evidence_status field, not broad keyword matches in free-text notes. It does not crawl or independently revalidate every source at run time. Scores are triage aids, not statistical probabilities. All original source CPM and monthly-user fields remain untouched.",
         ""])
     return "\n".join(lines)
 
@@ -201,11 +217,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", default=str(DEFAULT_SOURCE))
     parser.add_argument("--tracker", default=str(DEFAULT_TRACKER))
+    parser.add_argument("--audience", default=str(DEFAULT_AUDIENCE))
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--report", default=str(DEFAULT_REPORT))
     args = parser.parse_args()
-    sources, trackers = read_csv(args.source), read_csv(args.tracker)
-    scores = build_scores(sources, trackers)
+    sources, trackers, audience = read_csv(args.source), read_csv(args.tracker), read_csv(args.audience)
+    scores = build_scores(sources, trackers, audience)
     if len(scores) != 30:
         raise SystemExit(f"Expected 30 source records; found {len(scores)}. No output written.")
     out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
