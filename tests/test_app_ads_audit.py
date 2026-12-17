@@ -38,6 +38,18 @@ class AppAdsTests(unittest.TestCase):
         index = audit_app_ads.parse_sellers_json(payload)
         self.assertEqual(index["valid-id"][0]["name"], "Valid")
         self.assertEqual(len(index), 1)
+    def test_exact_duplicate_declarations_are_flagged_without_collapsing(self):
+        parsed = audit_app_ads.parse_app_ads_txt(
+            "exchange.example, seller-1, RESELLER, cert-1\n"
+            "exchange.example, seller-1, RESELLER, cert-1\n"
+            "exchange.example, seller-1, DIRECT, cert-1\n"
+        )
+        rows = audit_app_ads.annotate_duplicate_declarations(parsed)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["exact_declaration_count"], 2)
+        self.assertFalse(rows[0]["is_exact_duplicate_declaration"])
+        self.assertTrue(rows[1]["is_exact_duplicate_declaration"])
+        self.assertEqual(rows[2]["exact_declaration_count"], 1)
     def test_only_https_is_allowed(self):
         with self.assertRaises(ValueError):
             audit_app_ads.safe_https_url("http://example.com/app-ads.txt")
