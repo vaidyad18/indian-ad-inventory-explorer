@@ -99,6 +99,26 @@ def assess_seller_record(seller):
         return "incomplete_nonconfidential_record"
     return "complete_nonconfidential_record"
 
+def assess_relationship_consistency(relationship, seller):
+    """Compare ads.txt relationship with sellers.json seller_type as a review signal only."""
+    if not isinstance(seller, dict):
+        return "not_assessed"
+    seller_type = str(seller.get("seller_type") or "").strip().upper()
+    relationship = str(relationship or "").strip().upper()
+    if relationship not in {"DIRECT", "RESELLER"} or seller_type not in {"PUBLISHER", "INTERMEDIARY", "BOTH"}:
+        return "not_assessed_unknown_or_invalid_type"
+    if seller_type == "BOTH":
+        return "consistent_type_both"
+    if relationship == "DIRECT" and seller_type == "PUBLISHER":
+        return "consistent_direct_publisher"
+    if relationship == "RESELLER" and seller_type == "INTERMEDIARY":
+        return "consistent_reseller_intermediary"
+    if relationship == "DIRECT" and seller_type == "INTERMEDIARY":
+        return "review_direct_intermediary_combination"
+    if relationship == "RESELLER" and seller_type == "PUBLISHER":
+        return "review_reseller_publisher_combination"
+    return "not_assessed_unknown_or_invalid_type"
+
 def safe_https_url(url):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
@@ -221,6 +241,7 @@ def main():
                 "seller_domain": seller.get("domain", ""),
                 "seller_type": seller.get("seller_type", ""),
                 "seller_record_quality": assess_seller_record(seller) if match_status == "matched" else "not_assessed",
+                "relationship_consistency_status": assess_relationship_consistency(declaration["relationship"], seller) if match_status == "matched" else "not_assessed",
                 "is_confidential": seller.get("is_confidential", ""),
                 "checked_at_utc": checked_at,
                 "sellers_json_snapshot": lookup["snapshot"],
@@ -249,6 +270,7 @@ def main():
         "duplicate_seller_ids": sum(r["seller_match_status"] == "duplicate_seller_id" for r in detail_rows),
         "exact_duplicate_declaration_rows": sum(r["is_exact_duplicate_declaration"] for r in detail_rows),
         "seller_record_quality_counts": dict(Counter(r["seller_record_quality"] for r in detail_rows)),
+        "relationship_consistency_counts": dict(Counter(r["relationship_consistency_status"] for r in detail_rows)),
         "scope_warning": "A sellers.json match does not prove the seller handled a real impression or that the impression was India-eligible. Validate actual bid-request schain separately.",
         "app_ads_warning": "OTT/CTV app-ads.txt checks are not attempted unless the exact developer domain is established and explicitly recorded in the tracker.",
     }
