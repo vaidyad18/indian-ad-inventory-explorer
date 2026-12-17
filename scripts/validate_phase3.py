@@ -48,7 +48,6 @@ def validate_source_row_links(source, normalized, phase2, audience, tracker, qua
         ("Phase 2 review", phase2, "source_row_number"),
         ("audience evidence register", audience, "source_row_number"),
         ("Phase 3 evidence tracker", tracker, "source_row_number"),
-        ("commercial qualification matrix", qualification, "source_row_number"),
         ("final decision register", register, "source_row_number"),
     ]
     for label, rows, key in collections:
@@ -62,6 +61,13 @@ def validate_source_row_links(source, normalized, phase2, audience, tracker, qua
             require(name == src["property_name"], f"{label} row {number}: property mismatch")
             require(kind == src["type"], f"{label} row {number}: inventory type mismatch")
     norm = index_rows(normalized, "source_row_number", "normalized inventory")
+    qualification_by_id = index_rows(qualification, "source_row_number", "commercial qualification matrix")
+    for number, row in qualification_by_id.items():
+        normalized_row = norm[number]
+        require(row.get("property") == normalized_row.get("canonical_property_name_provisional"),
+                "commercial qualification matrix row " + number + ": property must match provisional canonical name")
+        require(row.get("source_type") == normalized_row.get("type"),
+                "commercial qualification matrix row " + number + ": inventory type mismatch")
     type_counts = Counter()
     for number in sorted(norm, key=int):
         row = norm[number]
