@@ -104,3 +104,26 @@ This addendum records additional first-party evidence located after the initial 
 - **ZEE5:** first-party documentation validates available targeting controls and pricing models, not numeric audience composition or a current rate card.
 - **Other P1 properties:** no new first-party numerical audience or current rate evidence is asserted by this addendum. Existing public-only findings remain as recorded above.
 - **No publisher, agency, SSP or exchange was contacted.** Current negotiated quotes, property-level guaranteed India impressions and provenance-verifiable production schain samples remain unverified. No property is commercially qualified for activation.
+
+
+### Additional publisher evidence: Moneycontrol, HT Media, Jagran and Samsung
+
+- **Moneycontrol:** its official advertising page states 99m+ monthly unique users and publishes a traffic table sourced to Google Analytics, December 2023: 98.5m total unique visitors across web, mobile and app (12m web, 80.2m mobile, 6.3m app), with 2,914m page views. The same page reports a 75% male / 25% female profile, but the source date and methodology are not sufficiently current or detailed to treat this as a current measured gender split. A newer Moneycontrol article citing Comscore reports 49.98m unique visitors in October 2026 across desktop, mobile and social; that is a different measurement source and scope. Keep both with dates and definitions, do not add them or substitute one for another. The official ad page confirms CPD, CPM and CPC buying, web/mobile/app display, video and native formats, and geography/section targeting.
+- **Hindustan Times / HT Media:** HT Media's official advertiser page reports 169m users on digital platforms across its portfolio. This is group-wide, not Hindustan Times website-only. The HT title page reports 8.6m daily print readers, sourced to IRS Q4 2019; this is print readership and dated, not digital MAU. Neither figure should be inserted as HT website MAU.
+- **Jagran:** Jagran Prakashan's corporate group profile reports 40m+ monthly average unique visitors and 343m monthly average page views across its digital properties. Its FY26 annual-report disclosure cites Comscore MMX Multi-Platform unique visitors, mobile and desktop, March 2026 India, with 119m+ total digital population in the News/Information category across its digital portfolio. These are group/portfolio measures, not Jagran.com-only MAU. The annual report also states Jagran.com ranked among the Top 5 Hindi news websites in March 2026 and No. 1 in April 2026 per Comscore.
+- **Samsung TV Plus / Samsung Ads:** Samsung DSP's official TV Plus audience-builder documentation says its exposed TV Plus data scope is limited to contracted content partners in the US, Canada, Spain, UK, France, Italy, Germany, Switzerland and Austria. India is not listed among the supported regions for that specific audience-builder feature. This does not prove Samsung TV Plus has no India inventory; it means this particular Samsung DSP audience-building evidence cannot validate Indian TV Plus audiences. India-specific inventory and seller path remain unverified.
+
+### Additional evidence sources
+
+7. Moneycontrol official advertising page (99m+ monthly unique users; GA December 2023 traffic table): https://www.moneycontrol.com/advertise-on-moneycontrol.html
+8. Moneycontrol October 2026 Comscore report (49.98m unique visitors across desktop, mobile and social): https://www.moneycontrol.com/news/business/moneycontrol-remains-india-s-top-business-news-platform-in-october-14096275.html
+9. HT Media official advertiser solutions (169m digital-platform users, group-wide): https://www.htmedia.in/advertisers
+10. Hindustan Times title page (8.6m daily print readers; IRS Q4 2019): https://www.htmedia.in/hindustan-times
+11. Jagran Prakashan corporate group profile (40m+ monthly average unique visitors and 343m monthly page views across digital properties): https://jlink.dainikjagran.com/jlink/about/
+12. Jagran Prakashan FY26 annual report / Comscore March 2026 figures: https://www.nseindia.com/get-quotes/equity?symbol=JAGRAN
+13. Jagran official advertising enquiries: https://www.jagran.com/advertise-withus.html
+14. Samsung DSP TV Plus audience-builder data-scope documentation: https://help.dsp.samsungads.com/docs/tv-plus
+
+### Interpretation guardrails
+
+These publisher/group-wide audience disclosures strengthen identity and scale evidence, but they do not prove the supplied inventory row's property-level India MAU, monetizable ad reach, unique web-only users, gender/age splits, or available impressions. Preserve source metric, scope, date and measurement provider separately. Do not use a portfolio metric as a property MAU. Do not treat the absence of a public number as zero audience.
