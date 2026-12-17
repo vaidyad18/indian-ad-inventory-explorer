@@ -150,7 +150,7 @@ def assess_seller_domain(seller):
     value = seller.get("domain")
     if not value:
         return "missing_seller_domain"
-    if normalize_domain_host(value) != str(value).strip().lower().rstrip("."):
+    if not normalize_domain_host(value):
         return "invalid_seller_domain_format"
     return "valid_seller_domain_format"
 
