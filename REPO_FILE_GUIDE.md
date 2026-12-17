@@ -2,6 +2,10 @@
 
 The repository grew as a research workspace before the actual planner app was created. Not every file is loaded by the Streamlit app. Files that are not runtime dependencies may still be evidence, a reproducible audit, a test or an intentionally blank intake template. They have not been deleted merely to make the tree look smaller.
 
+## Assignment review notes
+
+- `ASSIGNMENT_WALKTHROUGH.md`: concise explanation of source-row cleaning, merge decisions, field estimation, reach/filter logic, evaluation preset, top-five buyer ranking and review questions.
+
 ## Required to run the explorer
 
 | Path | Purpose |
