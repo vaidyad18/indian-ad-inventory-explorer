@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -146,25 +147,31 @@ def audience_multiplier(record: pd.Series, filters: dict) -> float:
 
 
 def segment_user_counts(record: pd.Series, filters: dict, dimension: str) -> dict:
-    """Return segment counts that reconcile to current filtered reach."""
+    """Allocate integer user counts so each segment table sums exactly to filtered reach."""
     field_by_dimension = {"gender": "gender_pct", "age": "age_pct", "income": "income_pct"}
     if dimension not in field_by_dimension:
         raise ValueError(f"Unsupported audience dimension: {dimension}")
-    other_dimensions = [key for key in ("gender", "age", "income") if key != dimension]
-    population = (
-        base_users(record, filters["environments"])
-        * selected_geo_share(record, filters["geographies"])
-    )
-    for key in other_dimensions:
-        population *= normalised_share(record, field_by_dimension[key], filters[key])
     profile = parse_json(record.get(field_by_dimension[dimension]))
     selected = filters[dimension]
-    return {
-        label: round(population * float(share) / 100)
-        if (not selected or label in selected) else 0
+    eligible = {
+        label: float(share)
         for label, share in profile.items()
+        if not selected or label in selected
     }
+    counts = {label: 0 for label in profile}
+    weight_total = sum(eligible.values())
+    target = reach_estimates(record, filters)["current_filtered"]
+    if target <= 0 or weight_total <= 0:
+        return counts
 
+    exact = {label: target * share / weight_total for label, share in eligible.items()}
+    allocated = {label: math.floor(value) for label, value in exact.items()}
+    remainder = target - sum(allocated.values())
+    order = sorted(exact, key=lambda label: (exact[label] - allocated[label], label), reverse=True)
+    for label in order[:remainder]:
+        allocated[label] += 1
+    counts.update(allocated)
+    return counts
 
 def reach_estimates(record: pd.Series, filters: dict) -> dict:
     users = base_users(record, filters["environments"])
