@@ -18,7 +18,7 @@ ALIASES = [
     (r"^aaj tak live tv app$", "Aaj Tak", "aaj_tak"),
     (r"^zee5", "ZEE5", "zee5"),
     (r"^viki", "Viki", "viki"),
-    (r"^jiotv\\+", "JioTV+", "jiotv_plus"),
+    (r"^jiotv\+", "JioTV+", "jiotv_plus"),
     (r"^sun nxt", "Sun NXT", "sun_nxt"),
     (r"^plex", "Plex", "plex"),
     (r"^soda reels", "Soda Reels", "soda_reels"),
@@ -27,25 +27,25 @@ ALIASES = [
     (r"^browser tv web - browsehere$", "BrowseHere", "browsehere"),
     (r"^tcl channel$", "TCL Channel", "tcl"),
     (r"^jio setup box$", "Jio Set-top Box", "jio"),
-    (r"^xiaomi tv\\+", "Xiaomi TV+", "xiaomi"),
+    (r"^xiaomi tv\+", "Xiaomi TV+", "xiaomi"),
     (r"^samsung tv plus$", "Samsung TV Plus", "samsung"),
     (r"^movieark", "MovieArk", "movieark"),
-    (r"^moneycontrol\\.com$", "Moneycontrol", "moneycontrol"),
-    (r"^newsbytesapp\\.com$", "NewsBytes", "newsbytes"),
-    (r"^cricbuzz\\.com$", "Cricbuzz", "cricbuzz"),
-    (r"^navbharattimes\\.indiatimes\\.com$", "Navbharat Times", "navbharat_times"),
-    (r"^learncbse\\.in$", "LearnCBSE", "learncbse"),
-    (r"^hindustantimes\\.com$", "Hindustan Times", "hindustan_times"),
-    (r"^livehindustan\\.com$", "Live Hindustan", "live_hindustan"),
-    (r"^jagran\\.com$", "Jagran", "jagran"),
-    (r"^eenadu\\.net$", "Eenadu", "eenadu"),
-    (r"^aajtak\\.in$", "Aaj Tak", "aaj_tak"),
+    (r"^moneycontrol\.com$", "Moneycontrol", "moneycontrol"),
+    (r"^newsbytesapp\.com$", "NewsBytes", "newsbytes"),
+    (r"^cricbuzz\.com$", "Cricbuzz", "cricbuzz"),
+    (r"^navbharattimes\.indiatimes\.com$", "Navbharat Times", "navbharat_times"),
+    (r"^learncbse\.in$", "LearnCBSE", "learncbse"),
+    (r"^hindustantimes\.com$", "Hindustan Times", "hindustan_times"),
+    (r"^livehindustan\.com$", "Live Hindustan", "live_hindustan"),
+    (r"^jagran\.com$", "Jagran", "jagran"),
+    (r"^eenadu\.net$", "Eenadu", "eenadu"),
+    (r"^aajtak\.in$", "Aaj Tak", "aaj_tak"),
 ]
 
 
 def parse_integer(raw):
     value = (raw or "").replace(",", "").strip()
-    return int(value) if re.fullmatch(r"\\d+", value) else None
+    return int(value) if re.fullmatch(r"\d+", value) else None
 
 
 def identify(name):
