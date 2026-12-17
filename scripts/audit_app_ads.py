@@ -230,6 +230,7 @@ def main():
         "seller_json_unavailable": sum(x["seller_match_status"] == "sellers_json_unavailable" for x in declarations),
         "duplicate_seller_ids": sum(x["seller_match_status"] == "duplicate_seller_id" for x in declarations),
         "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in declarations),
+        "seller_record_quality_counts": dict(Counter(x["seller_record_quality"] for x in declarations)),
         "scope_warning": "A parsed app-ads.txt declaration does not prove app/bundle mapping, India eligibility, sellers.json identity, bid-request routing, delivery or commercial rights.",
     }
     (OUT / "app_ads_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
