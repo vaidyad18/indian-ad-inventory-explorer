@@ -180,7 +180,7 @@ def main():
             env=rec["env"]
             source_cpm[env]=min(source_cpm.get(env,10**9),int(rec["source"]["cpm_inr"]))
             users[env]=max(users.get(env,0),int(rec["normalized"]["monthly_users_numeric"] or 0))
-            source_rows.append(f"SRC-{rec['source']['type'].upper()}-{rec['number']:03d}")
+            source_rows.append(rec["normalized"]["source_row_id"])
             source_names.append(rec["source"]["property_name"])
             urls.extend(x.strip() for x in (rec["audience"].get("source_urls","")+";"+rec["phase2"].get("source_urls","")).split(";") if x.strip())
             if rec["phase2"].get("verified_evidence_and_findings"): phase2_notes.append(rec["phase2"]["verified_evidence_and_findings"])
