@@ -504,7 +504,7 @@ def main() -> None:
             }
             st.rerun()
     with top_b:
-        st.caption('Preset: women aged 25–34 in the Top 8 metros, Hindi OR English, premium video inventory, and source CPM below ₹250, as specified in the evaluation scenario.')
+        st.caption('Preset: women aged 25–34 in the Top 8 metros, Hindi OR English, premium-video candidates, and estimated floor CPM below ₹250, as specified in the evaluation scenario.')
 
     if st.button("Clear all filters", use_container_width=False):
         for key, value in default_values.items():

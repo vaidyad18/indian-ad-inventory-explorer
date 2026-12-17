@@ -49,6 +49,10 @@ Important guardrails:
 
 See [Explorer methods and limitations](EXPLORER_METHODS.md) for formulas and field-level assumptions.
 
+## Assignment acceptance audit
+
+- [Phase 4 assignment requirement audit](PHASE4_ASSIGNMENT_REQUIREMENT_AUDIT.md)
+
 ## Research and due diligence
 
 The repository also preserves the research needed to explain property identity, audience evidence, commercial qualification and programmatic supply-chain risks:
