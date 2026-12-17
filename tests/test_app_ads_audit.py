@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -23,6 +24,9 @@ class AppAdsTests(unittest.TestCase):
         )
         self.assertEqual(rows, [])
 
+    def test_invalid_sellers_json_is_rejected(self):
+        with self.assertRaises(json.JSONDecodeError):
+            audit_app_ads.parse_sellers_json("{not-json")
     def test_sellers_json_requires_sellers_array(self):
         for payload in ("{}", '{"sellers": {}}', '{"sellers": null}', "[]"):
             with self.subTest(payload=payload):
