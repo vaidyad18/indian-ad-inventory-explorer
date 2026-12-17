@@ -2,6 +2,7 @@
 """Score buyer-side publisher offers using evidence-backed ratings and hard qualification gates."""
 import argparse
 import csv
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,9 @@ def score_row(row):
             value = float(raw)
         except ValueError:
             invalid.append(f"{field} must be numeric from 0 to 5")
+            continue
+        if not math.isfinite(value):
+            invalid.append(f"{field} must be finite")
             continue
         if not 0 <= value <= 5:
             invalid.append(f"{field} must be between 0 and 5")
