@@ -25,26 +25,49 @@ TIMEOUT_SECONDS = 20
 MAX_BYTES = 10 * 1024 * 1024
 
 def parse_ads_txt(text):
-    """Return valid ads.txt seller declarations; ignore comments and metadata."""
+    """Parse seller records, enforcing the three required and one optional fields."""
     entries = []
     for line_number, raw in enumerate(text.splitlines(), start=1):
         line = raw.split("#", 1)[0].strip()
-        if not line:
+        if not line or "=" in line and "," not in line:
             continue
         parts = [part.strip() for part in line.split(",")]
-        if len(parts) < 3:
+        if len(parts) not in {3, 4}:
             continue
         system, seller_id, relationship = parts[:3]
-        if not system or not seller_id or relationship.upper() not in {"DIRECT", "RESELLER"}:
+        if (not normalize_domain_host(system) or not seller_id
+                or any(ch.isspace() for ch in seller_id)
+                or relationship.upper() not in {"DIRECT", "RESELLER"}):
             continue
         entries.append({
             "line_number": line_number,
-            "ad_system_domain": system.lower().rstrip("."),
+            "ad_system_domain": normalize_domain_host(system),
             "seller_id": seller_id,
             "relationship": relationship.upper(),
-            "certification_authority_id": parts[3] if len(parts) > 3 else "",
+            "certification_authority_id": parts[3] if len(parts) == 4 else "",
         })
     return entries
+
+
+def parse_metadata_directives(text):
+    """Capture recognized ads.txt variables without treating them as seller rows."""
+    recognized = {"CONTACT", "SUBDOMAIN", "INVENTORYPARTNERDOMAIN", "OWNERDOMAIN", "MANAGERDOMAIN"}
+    rows = []
+    for line_number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.split("#", 1)[0].strip()
+        if not line or "," in line or "=" not in line:
+            continue
+        name, value = (part.strip() for part in line.split("=", 1))
+        if not name or not value:
+            continue
+        rows.append({
+            "line_number": line_number,
+            "directive": name.upper(),
+            "value": value,
+            "recognized": name.upper() in recognized,
+        })
+    return rows
+
 
 def annotate_duplicate_declarations(entries):
     """Mark exact repeated seller declarations without collapsing source lines."""
@@ -202,12 +225,15 @@ def main():
             ads_path = snapshot_name(host, "ads.txt")
             ads_path.write_text(response["body"], encoding="utf-8")
             declarations = annotate_duplicate_declarations(parse_ads_txt(response["body"]))
+            metadata = parse_metadata_directives(response["body"])
             endpoint_rows.append({
                 "property": property_name, "requested_url": endpoint,
                 "final_url": response["final_url"], "endpoint_domain_status": assess_endpoint_domain(endpoint, response["final_url"]), "http_status": response["status"],
                 "content_type": response["content_type"], "checked_at_utc": checked_at,
                 "line_count": len(response["body"].splitlines()),
                 "seller_declaration_count": len(declarations),
+                "metadata_directive_count": len(metadata),
+                "unknown_metadata_directive_count": sum(not x["recognized"] for x in metadata),
                 "direct_count": sum(x["relationship"] == "DIRECT" for x in declarations),
                 "reseller_count": sum(x["relationship"] == "RESELLER" for x in declarations),
                 "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in declarations),
