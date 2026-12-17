@@ -111,6 +111,14 @@ class AppAdsTests(unittest.TestCase):
         self.assertEqual([x["directive"] for x in rows], ["OWNERDOMAIN", "MANAGERDOMAIN", "INVENTORYPARTNERDOMAIN", "CUSTOMVAR"])
         self.assertEqual(sum(x["recognized"] for x in rows), 3)
         self.assertEqual(len(audit_app_ads.parse_app_ads_txt(body)), 1)
+    def test_owner_and_manager_domain_alignment_is_neutral_linkage_signal(self):
+        metadata = audit_app_ads.parse_metadata_directives("OWNERDOMAIN=publisher.example\nMANAGERDOMAIN=manager.example, IN\n")
+        self.assertEqual(audit_app_ads.extract_owner_manager_domains(metadata), (["publisher.example"], [{"domain": "manager.example", "country": "IN"}]))
+        self.assertEqual(audit_app_ads.assess_owner_manager_alignment({"domain": "publisher.example"}, metadata), "matches_owner_domain")
+        self.assertEqual(audit_app_ads.assess_owner_manager_alignment({"domain": "manager.example"}, metadata), "matches_manager_domain")
+        self.assertEqual(audit_app_ads.assess_owner_manager_alignment({"domain": "other.example"}, metadata), "not_listed_in_owner_or_manager_metadata")
+        self.assertEqual(audit_app_ads.assess_owner_manager_alignment({"domain": "publisher.example"}, []), "owner_manager_metadata_not_present")
+        self.assertEqual(audit_app_ads.assess_owner_manager_alignment({"domain": ""}, metadata), "seller_domain_unavailable_or_invalid")
     def test_only_https_is_allowed(self):
         with self.assertRaises(ValueError):
             audit_app_ads.safe_https_url("http://example.com/app-ads.txt")
