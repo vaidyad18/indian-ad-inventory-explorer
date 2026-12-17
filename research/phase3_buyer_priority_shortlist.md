@@ -45,3 +45,8 @@ These are not interchangeable. CBC figures are government procurement benchmarks
 ## Decision
 
 The P1 list is a research prioritization, not an activation recommendation. **Commercially qualified: 0/30.** Do not issue a media order or treat any source CPM as validated until the relevant evidence gates are satisfied.
+
+
+## November 2026 web traffic context (17 December 2026)
+
+A supplemental Semrush benchmark for Cricbuzz, Aaj Tak, Moneycontrol, Jagran, Hindustan Times and Eenadu is recorded in `data/phase3_web_traffic_benchmarks.csv`. It reports estimated visits and India traffic share, not unique users or ad impressions. The P1 rank order remains based on public evidence readiness and buyer workflow, not raw visits. See `research/phase3_public_audience_traffic_review_2026-12-17.md` for the interpretation and source links.
