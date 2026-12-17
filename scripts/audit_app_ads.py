@@ -53,12 +53,16 @@ def parse_app_ads_txt(text):
 def parse_sellers_json(payload):
     """Index seller objects by seller_id, retaining duplicate IDs."""
     data = json.loads(payload)
-    sellers = data.get("sellers", []) if isinstance(data, dict) else []
+    if not isinstance(data, dict) or not isinstance(data.get("sellers"), list):
+        raise ValueError("sellers.json must be a JSON object with a sellers array")
     index = {}
-    for seller in sellers:
-        if not isinstance(seller, dict) or not seller.get("seller_id"):
+    for seller in data["sellers"]:
+        if not isinstance(seller, dict):
             continue
-        index.setdefault(str(seller["seller_id"]), []).append(seller)
+        seller_id = seller.get("seller_id")
+        if not isinstance(seller_id, str) or not seller_id.strip():
+            continue
+        index.setdefault(seller_id.strip(), []).append(seller)
     return index
 
 def fetch(url):
@@ -128,7 +132,8 @@ def main():
                         seller_snapshot.write_text(seller_response["body"], encoding="utf-8")
                         sellers_cache[system] = {"status": "fetched", "url": seller_response["final_url"], "index": seller_index, "snapshot": str(seller_snapshot.relative_to(ROOT)), "error": ""}
                     except Exception as seller_exc:
-                        sellers_cache[system] = {"status": "fetch_error", "url": sellers_url, "index": {}, "snapshot": "", "error": type(seller_exc).__name__ + ": " + str(seller_exc)}
+                        status = "invalid_sellers_json" if isinstance(seller_exc, ValueError) and "sellers.json must be" in str(seller_exc) else "fetch_error"
+                        sellers_cache[system] = {"status": status, "url": sellers_url, "index": {}, "snapshot": "", "error": type(seller_exc).__name__ + ": " + str(seller_exc)}
                 lookup = sellers_cache[system]
                 matches = lookup["index"].get(row["seller_id"], [])
                 if len(matches) == 1:
