@@ -69,6 +69,10 @@ def evaluate_quote(row):
     adserving = number(row, "adserving_fee_per_1000") or Decimal("0")
     if adserving < 0:
         raise ValueError("adserving_fee_per_1000 cannot be negative")
+    for field in ("viewability_percent", "vtr_percent", "invalid_traffic_percent"):
+        value = number(row, field)
+        if value is not None and not 0 <= value <= 100:
+            raise ValueError(f"{field} must be between 0 and 100")
 
     if kind == "CPM":
         guaranteed = number(row, "guaranteed_impressions")
@@ -85,8 +89,10 @@ def evaluate_quote(row):
         clicks = number(row, "forecast_clicks", required=True)
         guaranteed = number(row, "guaranteed_impressions")
         impressions = guaranteed if guaranteed is not None else number(row, "forecast_impressions")
-        if clicks < 0 or impressions is None or impressions <= 0:
-            raise ValueError("CPC requires non-negative forecast_clicks and positive impression basis")
+        if clicks <= 0 or impressions is None or impressions <= 0:
+            raise ValueError("CPC requires positive forecast_clicks and positive impression basis")
+        if clicks > impressions:
+            raise ValueError("forecast_clicks cannot exceed the impression basis")
         media_cost = rate * clicks
     else:  # CPD
         days = number(row, "days_included", required=True)
