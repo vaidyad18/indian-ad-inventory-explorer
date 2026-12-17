@@ -24,7 +24,7 @@ The app runs locally at the URL printed by Streamlit (normally http://localhost:
 
 - Starts from the supplied 30-row inventory and consolidates duplicate property/environment records into 26 canonical properties while retaining every original source-row ID.
 - Covers OTT, CTV and web inventory, including platform, media type, environment, geography, content category, language and indicative source CPM and estimated floor CPM.
-- Supports multi-select audience filters for affinity, gender, age band and household income, plus geography and a source-CPM range filter.
+- Supports multi-select audience filters for affinity, gender, age band and household income, plus geography and a floor-CPM range filter.
 - Uses OR within a selected filter dimension and AND across different dimensions.
 - Keeps filter selections until the user applies or clears them.
 - Shows true match count, average source CPM, average indicative floor CPM and combined modeled reach.
