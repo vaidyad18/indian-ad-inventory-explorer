@@ -22,7 +22,7 @@ GATES = (
     "supply_chain_authorization_gate",
     "commercial_terms_gate",
 )
-VALID_GATE_STATES = {"pass", "fail", "pending", "not_applicable"}
+VALID_GATE_STATES = {"pass", "fail", "pending"}
 
 
 def score_row(row):
