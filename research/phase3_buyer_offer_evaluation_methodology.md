@@ -23,7 +23,7 @@ All four gates must be marked `pass` before a row can become a buyer shortlist c
 3. Authorized supply-chain path for the proposed buying route.
 4. Written commercial terms from the contracting entity.
 
-A `fail` blocks the offer regardless of score. A `pending` gate keeps it in review. `not_applicable` is allowed only with a written explanation in reviewer notes and should be used sparingly; it does not substitute for a required gate.
+A `fail` blocks the offer regardless of score. A `pending` gate keeps it in review. Every required gate must explicitly pass; do not mark a required gate not applicable to bypass it.
 
 ## Status bands
 
