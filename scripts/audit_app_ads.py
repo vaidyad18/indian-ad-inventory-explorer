@@ -135,7 +135,7 @@ def parse_metadata_directives(text):
     rows = []
     for line_number, raw in enumerate(text.splitlines(), start=1):
         line = raw.split("#", 1)[0].strip()
-        if not line or "," in line or "=" not in line:
+        if not line or "=" not in line:
             continue
         name, value = (part.strip() for part in line.split("=", 1))
         if not name or not value:
