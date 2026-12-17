@@ -26,7 +26,7 @@ ALIASES = [
     (r"^coolita channel$", "Coolita Channel", "coolita"),
     (r"^browser tv web - browsehere$", "BrowseHere", "browsehere"),
     (r"^tcl channel$", "TCL Channel", "tcl"),
-    (r"^jio setup box$", "Jio Set-top Box", "jio"),
+    (r"^jio setup box$", "Jio Set-top Box", "jio_stb"),
     (r"^xiaomi tv\+", "Xiaomi TV+", "xiaomi"),
     (r"^samsung tv plus$", "Samsung TV Plus", "samsung"),
     (r"^movieark", "MovieArk", "movieark"),
