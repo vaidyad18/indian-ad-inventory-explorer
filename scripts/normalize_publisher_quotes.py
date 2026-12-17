@@ -20,7 +20,10 @@ def number(row, key):
     if not value:
         return None
     try:
-        return Decimal(value)
+        result = Decimal(value)
+        if not result.is_finite():
+            raise ValueError(f"{key} must be finite")
+        return result
     except InvalidOperation:
         raise ValueError(f"Invalid numeric value for {key}: {value!r}")
 
@@ -51,10 +54,16 @@ def calculate(row):
     if rate is None:
         result["validation_note"] = "No quote entered."
         return result
+    if rate < 0:
+        raise ValueError("quoted_rate cannot be negative")
+    if (row.get("currency") or "").strip().upper() != "INR":
+        result["status"] = "currency_conversion_required"
+        result["validation_note"] = "Only INR quotes are comparable; convert with an explicit dated FX rate first."
+        return result
 
     if tax is not None:
-        if tax < 0:
-            raise ValueError("tax_rate_percent cannot be negative")
+        if tax < 0 or tax > 100:
+            raise ValueError("tax_rate_percent must be between 0 and 100")
         result["tax_inclusive_cost"] = money(rate * (Decimal("1") + tax / Decimal("100")))
 
     if model == "CPM":
@@ -63,7 +72,7 @@ def calculate(row):
         result["status"] = "calculated"
         result["validation_note"] = "Quoted CPM retained. Targeting surcharge is captured separately and is not included in this comparison; confirm gross/net and tax basis."
     elif model == "CPD":
-        if guaranteed and guaranteed > 0:
+        if guaranteed is not None and guaranteed > 0:
             result["comparable_metric"] = "effective CPM on guaranteed impressions"
             result["comparable_value"] = money(rate / guaranteed * Decimal("1000"))
             result["impression_basis"] = "guaranteed"
@@ -72,7 +81,7 @@ def calculate(row):
         else:
             result["validation_note"] = "CPD cannot be normalized without guaranteed_impressions."
     elif model == "CPC":
-        if ctr is not None and ctr > 0:
+        if ctr is not None and 0 < ctr <= 100:
             result["comparable_metric"] = "implied CPM from CTR"
             result["comparable_value"] = money(rate * (ctr / Decimal("100")) * Decimal("1000"))
             result["status"] = "calculated"
