@@ -8,8 +8,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def read_csv(path):
-    with path.open(newline="", encoding="utf-8-sig") as f:
-        return list(csv.DictReader(f))
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.reader(handle)
+        try:
+            header = next(reader)
+        except StopIteration:
+            raise SystemExit(f"FAIL: {path}: CSV is empty")
+        require(bool(header) and all(name.strip() for name in header),
+                f"{path}: CSV header contains blank column names")
+        require(len(set(header)) == len(header),
+                f"{path}: CSV header contains duplicate column names")
+        rows = []
+        for line_number, values in enumerate(reader, start=2):
+            if not values:
+                continue
+            require(len(values) == len(header),
+                    f"{path}: row {line_number} has {len(values)} columns; expected {len(header)}")
+            rows.append(dict(zip(header, values)))
+        return rows
 
 def require(condition, message):
     if not condition:
