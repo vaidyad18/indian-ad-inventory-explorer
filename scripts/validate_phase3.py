@@ -152,8 +152,10 @@ def main():
     require([r["source_row_number"] for r in shortlist] == expected_p1_ids, "buyer shortlist rows do not match P1 register")
     for label, rows in (("P1 buyer evaluation", buyer), ("P1 shortlist", shortlist)):
         for row in rows:
-            src = source[int(row["source_row_number"])-1]
-            require((row.get("property") or "") == src["property_name"], f"{label}: property mismatch")
+            number = row["source_row_number"]
+            src = source[int(number)-1]
+            canonical = norm[number].get("canonical_property_name_provisional")
+            require((row.get("property") or "") in {src["property_name"], canonical}, f"{label}: property mismatch")
             require((row.get("inventory_type") or "") == src["type"], f"{label}: inventory type mismatch")
     require(dict(priorities) == expected, f"priority distribution mismatch: {dict(priorities)}")
     require(all(r["commercially_qualified"] == "No" for r in register),
