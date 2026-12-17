@@ -145,6 +145,27 @@ def audience_multiplier(record: pd.Series, filters: dict) -> float:
     )
 
 
+def segment_user_counts(record: pd.Series, filters: dict, dimension: str) -> dict:
+    """Return segment counts that reconcile to current filtered reach."""
+    field_by_dimension = {"gender": "gender_pct", "age": "age_pct", "income": "income_pct"}
+    if dimension not in field_by_dimension:
+        raise ValueError(f"Unsupported audience dimension: {dimension}")
+    other_dimensions = [key for key in ("gender", "age", "income") if key != dimension]
+    population = (
+        base_users(record, filters["environments"])
+        * selected_geo_share(record, filters["geographies"])
+    )
+    for key in other_dimensions:
+        population *= normalised_share(record, field_by_dimension[key], filters[key])
+    profile = parse_json(record.get(field_by_dimension[dimension]))
+    selected = filters[dimension]
+    return {
+        label: round(population * float(share) / 100)
+        if (not selected or label in selected) else 0
+        for label, share in profile.items()
+    }
+
+
 def reach_estimates(record: pd.Series, filters: dict) -> dict:
     users = base_users(record, filters["environments"])
     multiplier = audience_multiplier(record, filters)
@@ -183,9 +204,9 @@ def property_matches(record: pd.Series, filters: dict, include_excluded: bool) -
             return False
     if filters["geographies"] and selected_geo_share(record, filters["geographies"]) <= 0:
         return False
-    cpm = active_cpm(record, filters["environments"])
+    floor = active_floor(record, filters["environments"])
     low, high = filters["floor_range"]
-    if cpm < low or cpm > high:
+    if floor < low or floor > high:
         return False
     for selected_key, field in (("gender", "gender_pct"), ("age", "age_pct"), ("income", "income_pct")):
         if filters[selected_key] and normalised_share(record, field, filters[selected_key]) <= 0:
@@ -207,7 +228,7 @@ def active_filter_summary(filters: dict) -> list[str]:
         if filters[key]:
             labels.extend(f"{label}: {v}" for v in filters[key])
     low, high = filters["floor_range"]
-    labels.append(f"CPM: ₹{low}–₹{high}")
+    labels.append(f"Floor CPM: ₹{low}–₹{high}")
     if filters["premium_video_only"]:
         labels.append("Premium-video candidate")
     return labels
@@ -313,13 +334,17 @@ def render_property_detail(record: pd.Series, filters: dict) -> None:
     with right:
         st.markdown("**Gender split · estimated**")
         gender = parse_json(record["gender_pct"])
-        st.dataframe(pd.DataFrame([{"Segment": k, "Share": f"{v}%", "Estimated users": format_number(reach["base_users"]*v/100)} for k,v in gender.items()]), hide_index=True, use_container_width=True)
+        gender_counts = segment_user_counts(record, filters, "gender")
+        st.dataframe(pd.DataFrame([{"Segment": k, "Share": f"{v}%", "Estimated users": format_number(gender_counts.get(k, 0))} for k,v in gender.items()]), hide_index=True, use_container_width=True)
         st.markdown("**Age bands · estimated**")
         age = parse_json(record["age_pct"])
-        st.dataframe(pd.DataFrame([{"Age": k, "Share": f"{v}%", "Estimated users": format_number(reach["base_users"]*v/100)} for k,v in age.items()]), hide_index=True, use_container_width=True)
+        age_counts = segment_user_counts(record, filters, "age")
+        st.dataframe(pd.DataFrame([{"Age": k, "Share": f"{v}%", "Estimated users": format_number(age_counts.get(k, 0))} for k,v in age.items()]), hide_index=True, use_container_width=True)
         st.markdown("**Household income · estimated**")
         income = parse_json(record["income_pct"])
-        st.dataframe(pd.DataFrame([{"Monthly household income": k, "Share": f"{v}%", "Estimated users": format_number(reach["base_users"]*v/100)} for k,v in income.items()]), hide_index=True, use_container_width=True)
+        income_counts = segment_user_counts(record, filters, "income")
+        st.dataframe(pd.DataFrame([{"Monthly household income": k, "Share": f"{v}%", "Estimated users": format_number(income_counts.get(k, 0))} for k,v in income.items()]), hide_index=True, use_container_width=True)
+        st.caption("Each segment table applies the other active audience filters and current geography. Its estimated user counts reconcile to the reach shown above; rounding may cause a difference of one or two users.")
 
     st.markdown("**Reach by Top 8 metro · estimated**")
     metro_values = reach["metro_reach"]
@@ -424,7 +449,7 @@ def main() -> None:
         "income": list(parse_json(inventory.iloc[0]["income_pct"]).keys()),
         "affinities": sorted({v for x in inventory["affinities"] for v in split_values(x)}),
     }
-    max_floor = max(300, int(inventory["source_cpm_inr_min"].max() // 10 * 10 + 10))
+    max_floor = max(300, int(inventory["floor_cpm_inr"].max() // 10 * 10 + 10))
     default_values = {
         "filter_platforms": [], "filter_media": [], "filter_environments": [],
         "filter_geographies": [], "filter_categories": [], "filter_languages": [],
@@ -502,7 +527,7 @@ def main() -> None:
         with row2[1]:
             st.multiselect("Language(s)", all_values["languages"], key="filter_languages")
         with row2[2]:
-            st.slider("Source CPM range (₹)", 0, max_floor, key="filter_floor", step=5)
+            st.slider("Floor CPM range (₹)", 0, max_floor, key="filter_floor", step=5)
 
         st.markdown("**Audience filters**")
         row3 = st.columns(4)
