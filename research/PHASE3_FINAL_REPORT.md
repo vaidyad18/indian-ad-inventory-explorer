@@ -222,3 +222,8 @@ The score measures evidence coverage only. It is not a reach, inventory quality,
 ## Buyer-facing P1 shortlist (17 December 2026)
 
 A separate buyer-facing shortlist is available in `research/phase3_buyer_priority_shortlist.md`, with a row-level CSV at `data/phase3_buyer_priority_shortlist.csv`. It preserves the 11 P1 scopes across OTT, CTV and web, identifies the buyer case and the critical pre-buy gates, and keeps pricing observations separate from publisher quotes. P1 remains a research priority only. No outreach was sent and no property is commercially qualified for activation.
+
+
+## Publisher quote comparison tooling
+
+A quote intake template and deterministic normalization script have been added: `data/phase3_quote_intake_template.csv`, `scripts/compare_publisher_quotes.py`, and `research/phase3_quote_comparison_methodology.md`. The tool calculates all-in effective CPM from supplied quote terms for CPM, fixed-package, CPC and CPD buying models, while preserving currency and input limitations. It does not infer missing terms, verify delivery or supply authorization, or change the 0/30 commercial qualification status.
