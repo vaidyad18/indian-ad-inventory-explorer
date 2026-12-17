@@ -360,7 +360,7 @@ def render_property_detail(record: pd.Series, filters: dict) -> None:
     ).set_index("Metro")
     st.bar_chart(metro_frame, use_container_width=True)
 
-    with st.expander("How every derived field was estimated", expanded=True):
+    with st.expander("How every derived field was estimated", expanded=False):
         render_method_table(record)
     with st.expander("Evidence, data quality and decision notes"):
         st.markdown("**Audience evidence status**")
@@ -429,12 +429,34 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
 
 def main() -> None:
     inventory = load_inventory()
+
+    st.markdown("""
+    <style>
+    :root { --ink:#172536; --muted:#718096; --line:#e8edf2; --surface:#ffffff; --soft:#f7f9fb; }
+    .stApp { background:#fbfcfd; color:var(--ink); }
+    .block-container { max-width:1440px; padding-top:2rem; padding-bottom:3rem; }
+    h1,h2,h3 { letter-spacing:-.035em; color:#172536; }
+    h1 { font-size:1.85rem !important; font-weight:650 !important; }
+    h2 { font-size:1.3rem !important; font-weight:620 !important; }
+    h3 { font-size:1.05rem !important; font-weight:620 !important; }
+    [data-testid="stMetric"] { background:#fff; border:1px solid var(--line); padding:14px 16px; border-radius:12px; }
+    [data-testid="stMetricLabel"] { color:#718096; font-size:.78rem; }
+    [data-testid="stMetricValue"] { color:#172536; font-size:1.45rem; }
+    [data-testid="stVerticalBlockBorderWrapper"] { border-color:var(--line) !important; border-radius:12px !important; }
+    div[data-testid="stExpander"] { background:#fff; border:1px solid var(--line); border-radius:12px; }
+    .stButton > button, .stDownloadButton > button { border-radius:8px; min-height:2.45rem; font-weight:550; }
+    .stTextInput input, .stSelectbox [data-baseweb="select"], .stMultiSelect [data-baseweb="select"] { border-radius:8px; }
+    [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    small, .stCaption { color:var(--muted) !important; }
+    hr { border-color:var(--line); }
+    </style>
+    """, unsafe_allow_html=True)
     st.markdown(
-        f"""
-        <div style="padding:18px 22px;border-radius:12px;background:{NAVY};color:white;margin-bottom:14px">
-          <div style="font-size:12px;letter-spacing:1.4px;opacity:.75">SPENDOPTIX · DISCOVER INVENTORY</div>
-          <div style="font-size:28px;font-weight:700;margin-top:4px">Indian Ad Inventory Explorer</div>
-          <div style="font-size:14px;opacity:.85;margin-top:4px">Plan across OTT, CTV, app and web. Every estimate is labelled with its method and confidence.</div>
+        """
+        <div style="padding:4px 0 18px;border-bottom:1px solid #e8edf2;margin-bottom:18px">
+          <div style="font-size:11px;letter-spacing:1.5px;color:#718096;font-weight:650">SPENDOPTIX / INVENTORY</div>
+          <div style="font-size:30px;line-height:1.2;font-weight:680;letter-spacing:-1.1px;color:#172536;margin-top:7px">Indian Ad Inventory Explorer</div>
+          <div style="font-size:14px;color:#718096;margin-top:7px">Explore OTT, CTV, app and web inventory with transparent audience and pricing estimates.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -517,42 +539,43 @@ def main() -> None:
         }
         st.rerun()
 
-    with st.form("inventory_filters", border=True):
-        st.markdown("**Inventory filters**")
-        row1 = st.columns(4)
-        with row1[0]:
-            st.multiselect("Platform", all_values["platforms"], key="filter_platforms")
-        with row1[1]:
-            st.multiselect("Media type", all_values["media_types"], key="filter_media")
-        with row1[2]:
-            st.multiselect("Environment", all_values["environments"], key="filter_environments")
-        with row1[3]:
-            st.multiselect("Geography", all_values["geographies"], key="filter_geographies")
-        row2 = st.columns(3)
-        with row2[0]:
-            st.multiselect("Content category", all_values["categories"], key="filter_categories")
-        with row2[1]:
-            st.multiselect("Language(s)", all_values["languages"], key="filter_languages")
-        with row2[2]:
-            st.slider("Floor CPM range (₹)", 0, max_floor, key="filter_floor", step=5)
-
-        st.markdown("**Audience filters**")
-        row3 = st.columns(4)
-        with row3[0]:
-            st.multiselect("Affinity", all_values["affinities"], key="filter_affinities")
-        with row3[1]:
-            st.multiselect("Gender", all_values["gender"], key="filter_gender")
-        with row3[2]:
-            st.multiselect("Age band", all_values["age"], key="filter_age")
-        with row3[3]:
-            st.multiselect("Household income", all_values["income"], key="filter_income")
-        options = st.columns(2)
-        with options[0]:
-            st.checkbox("Premium-video candidates only", key="filter_premium")
-        with options[1]:
-            st.checkbox("Include excluded / unresolved properties", key="filter_excluded")
-        submitted = st.form_submit_button("Apply filters", type="primary", use_container_width=True)
-
+    with st.expander("Filters", expanded=False):
+        with st.form("inventory_filters", border=True):
+            st.markdown("**Inventory filters**")
+            row1 = st.columns(4)
+            with row1[0]:
+                st.multiselect("Platform", all_values["platforms"], key="filter_platforms")
+            with row1[1]:
+                st.multiselect("Media type", all_values["media_types"], key="filter_media")
+            with row1[2]:
+                st.multiselect("Environment", all_values["environments"], key="filter_environments")
+            with row1[3]:
+                st.multiselect("Geography", all_values["geographies"], key="filter_geographies")
+            row2 = st.columns(3)
+            with row2[0]:
+                st.multiselect("Content category", all_values["categories"], key="filter_categories")
+            with row2[1]:
+                st.multiselect("Language(s)", all_values["languages"], key="filter_languages")
+            with row2[2]:
+                st.slider("Floor CPM range (₹)", 0, max_floor, key="filter_floor", step=5)
+    
+            st.markdown("**Audience filters**")
+            row3 = st.columns(4)
+            with row3[0]:
+                st.multiselect("Affinity", all_values["affinities"], key="filter_affinities")
+            with row3[1]:
+                st.multiselect("Gender", all_values["gender"], key="filter_gender")
+            with row3[2]:
+                st.multiselect("Age band", all_values["age"], key="filter_age")
+            with row3[3]:
+                st.multiselect("Household income", all_values["income"], key="filter_income")
+            options = st.columns(2)
+            with options[0]:
+                st.checkbox("Premium-video candidates only", key="filter_premium")
+            with options[1]:
+                st.checkbox("Include excluded / unresolved properties", key="filter_excluded")
+            submitted = st.form_submit_button("Apply filters", type="primary", use_container_width=True)
+    
     if submitted:
         st.session_state.active_filters = {
             "platforms": st.session_state.filter_platforms,
@@ -634,7 +657,7 @@ def main() -> None:
                 st.session_state.shortlist = []
                 st.rerun()
 
-    with st.expander("How to interpret this explorer"):
+    with st.expander("How to interpret this explorer", expanded=False):
         st.markdown(
             """
             - **Provided input:** original property name, type, indicative CPM and monthly-user value from the supplied 30-row CSV.
