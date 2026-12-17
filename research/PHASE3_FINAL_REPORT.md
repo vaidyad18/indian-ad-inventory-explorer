@@ -87,7 +87,7 @@ The repository now contains:
 
 No rate or revenue scenario is populated because current publisher-issued quotes and eligible impression volumes are not available. Third-party directory estimates are not used as publisher quotes.
 
-Unit tests are provided in `tests/test_phase3_calculators.py` for CPM, CPD, CPC, CPCV and revenue-scenario calculations. The repository validation script checks source/Phase 2 value preservation, all 30 row mappings, priority counts and P1 tracker alignment. Cross-file structural checks were performed during preparation and passed. The Python validator and unit-test suite are included for execution from a local checkout; they are not represented as executed in this hosted repository session.
+Unit tests are provided in `tests/test_phase3_calculators.py` for CPM, CPD, CPC, CPCV and revenue-scenario calculations. The repository validation script checks source/Phase 2 value preservation, all 30 row mappings, priority counts, P1 tracker alignment and the six November 2026 web-traffic benchmark rows. The GitHub Actions Phase 3 workflow runs the structural validator, dashboard builder, evidence scoring, quote comparison, buyer-offer evaluation, inventory valuation and the complete unittest suite. The latest successful run is the acceptance record for the code and data at its recorded commit; later commits must be covered by a subsequent run before being described as CI-verified.
 
 ## Outreach readiness
 
