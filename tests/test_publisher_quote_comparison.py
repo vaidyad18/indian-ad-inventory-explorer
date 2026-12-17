@@ -49,15 +49,14 @@ class PublisherQuoteTests(unittest.TestCase):
 
     def test_zero_guarantee_is_not_replaced_by_forecast_for_cpm(self):
         row = self.base(guaranteed_impressions="0", forecast_impressions="200000")
-        result = evaluate_quote(row)
-        self.assertEqual(result["status"], "invalid_input")
-        self.assertIn("positive guaranteed_impressions", result["validation_note"])
+        with self.assertRaisesRegex(ValueError, "positive guaranteed_impressions"):
+            evaluate_quote(row)
 
     def test_zero_guarantee_is_not_replaced_by_forecast_for_cpc(self):
         row = self.base(quote_type="CPC", forecast_clicks="100", guaranteed_impressions="0",
                         forecast_impressions="200000")
-        result = evaluate_quote(row)
-        self.assertEqual(result["status"], "invalid_input")
+        with self.assertRaisesRegex(ValueError, "positive impression basis"):
+            evaluate_quote(row)
 
     def test_cpd_requires_days_and_guaranteed_impressions(self):
         result = evaluate_quote(self.base(quote_type="CPD", quoted_rate="10000", days_included="5"))
