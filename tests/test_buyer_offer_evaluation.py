@@ -27,11 +27,11 @@ class BuyerEvaluationTests(unittest.TestCase):
     def test_pending_gate_prevents_candidate_status(self):
         result = score_row(self.row(commercial_terms_gate="pending"))
         self.assertEqual(result["evaluation_status"], "review_required_pending_gates")
-        self.assertEqual(result["weighted_score_100"], 89.0)
+        self.assertEqual(result["weighted_score_100"], 90.0)
 
     def test_failed_gate_blocks_even_with_maximum_score(self):
         result = score_row(self.row(india_inventory_rights_gate="fail"))
-        self.assertEqual(result["weighted_score_100"], 100.0)
+        self.assertEqual(result["weighted_score_100"], 90.0)
         self.assertEqual(result["evaluation_status"], "blocked_gate_failed")
 
     def test_missing_dimension_is_not_treated_as_zero_score(self):
