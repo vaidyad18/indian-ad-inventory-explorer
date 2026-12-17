@@ -71,7 +71,8 @@ def evaluate_quote(row):
         raise ValueError("adserving_fee_per_1000 cannot be negative")
 
     if kind == "CPM":
-        impressions = number(row, "guaranteed_impressions") or number(row, "forecast_impressions")
+        guaranteed = number(row, "guaranteed_impressions")
+        impressions = guaranteed if guaranteed is not None else number(row, "forecast_impressions")
         if impressions is None or impressions <= 0:
             raise ValueError("CPM quote requires positive guaranteed_impressions or forecast_impressions")
         media_cost = rate * impressions / Decimal("1000")
@@ -82,7 +83,8 @@ def evaluate_quote(row):
         media_cost = rate
     elif kind == "CPC":
         clicks = number(row, "forecast_clicks", required=True)
-        impressions = number(row, "guaranteed_impressions") or number(row, "forecast_impressions")
+        guaranteed = number(row, "guaranteed_impressions")
+        impressions = guaranteed if guaranteed is not None else number(row, "forecast_impressions")
         if clicks < 0 or impressions is None or impressions <= 0:
             raise ValueError("CPC requires non-negative forecast_clicks and positive impression basis")
         media_cost = rate * clicks
