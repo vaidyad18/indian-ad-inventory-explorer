@@ -40,13 +40,41 @@ class EvidenceScoringTests(unittest.TestCase):
             {"source_row_number": "2", "source_property_name": "B", "source_type": "CTV",
              "evidence_confidence": "low", "phase2_status": "source_app_identity_ambiguous"},
         ]
-        trackers = [{"source_row_number": "1", "supply_chain_status": "live_ads_txt_fetched_http_200_sellers_json_partial"}]
+        trackers = [
+            {"source_row_number": "1", "source_property_name": "A", "source_type": "Web",
+             "supply_chain_status": "live_ads_txt_fetched_http_200_sellers_json_partial"},
+            {"source_row_number": "2", "source_property_name": "B", "source_type": "CTV",
+             "supply_chain_status": "not_checked"},
+        ]
         scores = build_scores(sources, trackers)
         self.assertEqual(len(scores), 2)
         self.assertEqual(scores[0]["supply_chain_score_20"], 10)
         self.assertEqual(scores[1]["commercially_qualified"], "No")
         self.assertTrue(scores[1]["key_gaps"])
 
+    def test_duplicate_tracker_row_is_rejected(self):
+        source = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        trackers = [
+            {"source_row_number": "1", "source_property_name": "A", "source_type": "Web"},
+            {"source_row_number": "1", "source_property_name": "A", "source_type": "Web"},
+        ]
+        with self.assertRaisesRegex(ValueError, "Duplicate source_row_number in evidence tracker"):
+            build_scores(source, trackers)
+
+    def test_missing_tracker_row_is_rejected(self):
+        source = [
+            {"source_row_number": "1", "source_property_name": "A", "source_type": "Web"},
+            {"source_row_number": "2", "source_property_name": "B", "source_type": "CTV"},
+        ]
+        trackers = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        with self.assertRaisesRegex(ValueError, "coverage mismatch; missing=\['2'\]"):
+            build_scores(source, trackers)
+
+    def test_tracker_property_mismatch_is_rejected(self):
+        source = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        trackers = [{"source_row_number": "1", "source_property_name": "Different", "source_type": "Web"}]
+        with self.assertRaisesRegex(ValueError, "tracker property does not match"):
+            build_scores(source, trackers)
     def test_property_scope_caveat_caps_broad_annual_report_mau_match(self):
         source = {
             "source_row_number": "3", "source_property_name": "ZEE5",
