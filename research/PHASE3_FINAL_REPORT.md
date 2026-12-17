@@ -249,3 +249,8 @@ A six-domain November 2026 Semrush Traffic Analytics benchmark has been added in
 The same memo clarifies current public OTT/CTV context: JioHotstar's conflicting FY26 audience claims; ZEE5's FY26 streaming minutes and wider Zee omni-channel reach; ZEE5's reported connected-device footprint; Ormax's India market-level OTT/CTV audience universe; and Samsung's TRAI disclosure about TV Plus identity and ad control. These measures remain distinct and do not create a property-level ad-impression forecast.
 
 The P1 order is retained as an evidence-readiness/buyer-workflow ranking, not a reach ranking. Raw traffic estimates do not justify reordering without comparable unique-user, sellable-impression, quote and delivery evidence. No publisher outreach was sent. Commercial qualification remains 0/30.
+
+
+## Validation update for the web traffic benchmark
+
+The Phase 3 structural validator now checks that the six web benchmark rows map to the intended P1 web source rows, remain explicitly labelled as November 2026 estimated visits, reconcile India visit estimates to the reported country share, and have device shares summing to 100%. A focused four-test unit module covers those same safeguards. The Phase 3 workflow path filters now include Phase 3 research notes and datasets, so changes to these evidence files are not silently skipped by pull-request validation. The new checks still require a fresh workflow run; no new run is claimed here.
