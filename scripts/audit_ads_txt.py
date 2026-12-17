@@ -8,6 +8,7 @@ Only endpoints explicitly listed in data/phase3_evidence_tracker.csv are fetched
 import csv
 import json
 import re
+from collections import Counter
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,6 +45,24 @@ def parse_ads_txt(text):
             "certification_authority_id": parts[3] if len(parts) > 3 else "",
         })
     return entries
+
+def annotate_duplicate_declarations(entries):
+    """Mark exact repeated seller declarations without collapsing source lines."""
+    keys = [(
+        row["ad_system_domain"], row["seller_id"], row["relationship"],
+        row["certification_authority_id"],
+    ) for row in entries]
+    counts = Counter(keys)
+    seen = Counter()
+    annotated = []
+    for row, key in zip(entries, keys):
+        seen[key] += 1
+        annotated.append({
+            **row,
+            "exact_declaration_count": counts[key],
+            "is_exact_duplicate_declaration": seen[key] > 1,
+        })
+    return annotated
 
 def parse_sellers_json(payload):
     """Index seller objects by seller_id, preserving ambiguous duplicates."""
@@ -107,7 +126,7 @@ def main():
             host = urlparse(response["final_url"]).hostname or urlparse(endpoint).hostname or "unknown"
             ads_path = snapshot_name(host, "ads.txt")
             ads_path.write_text(response["body"], encoding="utf-8")
-            declarations = parse_ads_txt(response["body"])
+            declarations = annotate_duplicate_declarations(parse_ads_txt(response["body"]))
             endpoint_rows.append({
                 "property": property_name, "requested_url": endpoint,
                 "final_url": response["final_url"], "http_status": response["status"],
@@ -116,6 +135,7 @@ def main():
                 "seller_declaration_count": len(declarations),
                 "direct_count": sum(x["relationship"] == "DIRECT" for x in declarations),
                 "reseller_count": sum(x["relationship"] == "RESELLER" for x in declarations),
+                "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in declarations),
                 "snapshot_file": str(ads_path.relative_to(ROOT)), "status": "fetched",
                 "error": "",
             })
@@ -171,6 +191,8 @@ def main():
                 "ads_txt_line": declaration["line_number"],
                 "ad_system_domain": system, "seller_id": declaration["seller_id"],
                 "relationship": declaration["relationship"],
+                "exact_declaration_count": declaration["exact_declaration_count"],
+                "is_exact_duplicate_declaration": declaration["is_exact_duplicate_declaration"],
                 "certification_authority_id": declaration["certification_authority_id"],
                 "sellers_json_status": lookup["status"],
                 "sellers_json_url": lookup["url"],
