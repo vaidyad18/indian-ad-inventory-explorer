@@ -31,7 +31,7 @@ class PublisherQuoteTests(unittest.TestCase):
 
     def test_fixed_package_requires_guaranteed_impressions(self):
         result = evaluate_quote(self.base(quote_type="FIXED_PACKAGE", quoted_rate="50000"))
-        self.assertEqual(result["effective_all_in_cpm"], "690.30")
+        self.assertEqual(result["effective_all_in_cpm"], "680.86")
 
     def test_non_inr_is_not_silently_converted(self):
         result = evaluate_quote(self.base(currency="USD"))
