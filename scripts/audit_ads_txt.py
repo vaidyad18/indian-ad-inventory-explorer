@@ -119,6 +119,41 @@ def assess_relationship_consistency(relationship, seller):
         return "review_reseller_publisher_combination"
     return "not_assessed_unknown_or_invalid_type"
 
+def normalize_domain_host(value):
+    """Return a normalized bare hostname, or an empty string for invalid input."""
+    raw = str(value or "").strip().lower().rstrip(".")
+    if not raw or "://" in raw or "/" in raw or "@" in raw or any(ch.isspace() for ch in raw):
+        return ""
+    try:
+        parsed = urlparse("//" + raw)
+        host = parsed.hostname or ""
+        if not host or parsed.port is not None:
+            return ""
+        return host.encode("idna").decode("ascii")
+    except (UnicodeError, ValueError):
+        return ""
+
+def assess_endpoint_domain(requested_url, final_url):
+    """Compare requested and redirected hosts; a change is a review signal only."""
+    requested_host = normalize_domain_host(urlparse(requested_url).hostname)
+    final_host = normalize_domain_host(urlparse(final_url).hostname)
+    if not requested_host or not final_host:
+        return "invalid_endpoint_host"
+    if requested_host == final_host:
+        return "same_host_no_domain_redirect"
+    return "cross_host_redirect_review"
+
+def assess_seller_domain(seller):
+    """Validate sellers.json domain syntax without equating it to the ad-system domain."""
+    if not isinstance(seller, dict) or not seller:
+        return "not_assessed"
+    value = seller.get("domain")
+    if not value:
+        return "missing_seller_domain"
+    if normalize_domain_host(value) != str(value).strip().lower().rstrip("."):
+        return "invalid_seller_domain_format"
+    return "valid_seller_domain_format"
+
 def safe_https_url(url):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
@@ -169,7 +204,7 @@ def main():
             declarations = annotate_duplicate_declarations(parse_ads_txt(response["body"]))
             endpoint_rows.append({
                 "property": property_name, "requested_url": endpoint,
-                "final_url": response["final_url"], "http_status": response["status"],
+                "final_url": response["final_url"], "endpoint_domain_status": assess_endpoint_domain(endpoint, response["final_url"]), "http_status": response["status"],
                 "content_type": response["content_type"], "checked_at_utc": checked_at,
                 "line_count": len(response["body"].splitlines()),
                 "seller_declaration_count": len(declarations),
@@ -241,6 +276,8 @@ def main():
                 "seller_domain": seller.get("domain", ""),
                 "seller_type": seller.get("seller_type", ""),
                 "seller_record_quality": assess_seller_record(seller) if match_status == "matched" else "not_assessed",
+                "seller_domain_format_status": assess_seller_domain(seller) if match_status == "matched" else "not_assessed",
+                "sellers_json_endpoint_domain_status": assess_endpoint_domain(seller_url, lookup["url"]) if lookup["status"] == "fetched" else "not_assessed",
                 "relationship_consistency_status": assess_relationship_consistency(declaration["relationship"], seller) if match_status == "matched" else "not_assessed",
                 "is_confidential": seller.get("is_confidential", ""),
                 "checked_at_utc": checked_at,
