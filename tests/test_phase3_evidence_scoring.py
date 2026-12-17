@@ -75,6 +75,53 @@ class EvidenceScoringTests(unittest.TestCase):
         trackers = [{"source_row_number": "1", "source_property_name": "Different", "source_type": "Web"}]
         with self.assertRaisesRegex(ValueError, "tracker property does not match"):
             build_scores(source, trackers)
+    def test_audience_score_uses_controlled_register_status(self):
+        source = {
+            "source_row_number": "1", "source_property_name": "Moneycontrol",
+            "source_type": "Web", "evidence_confidence": "high",
+            "phase2_status": "publisher_advertising_confirmed",
+            "verified_evidence_and_findings": "Unrelated text mentions Comscore 2026 and monthly active users.",
+        }
+        audience = {"audience_evidence_status": "property_specific_comscore_web_metric",
+                    "geography_and_environment_scope": "India; property-level web metric",
+                    "verification_assessment": "Dated third-party measurement"}
+        result = score_record(source, {}, audience)
+        self.assertEqual(result["audience_score_25"], 17)
+
+    def test_free_text_comscore_keywords_cannot_earn_audience_points(self):
+        source = {
+            "source_row_number": "1", "source_property_name": "Example",
+            "source_type": "Web", "evidence_confidence": "high",
+            "phase2_status": "publisher_advertising_confirmed",
+            "verified_evidence_and_findings": "Comscore March 2026 monthly active users",
+        }
+        audience = {"audience_evidence_status": "unverified_source_claim",
+                    "geography_and_environment_scope": "India scope unknown",
+                    "verification_assessment": "Unverified"}
+        result = score_record(source, {}, audience)
+        self.assertEqual(result["audience_score_25"], 0)
+
+    def test_download_status_is_capped_as_proxy(self):
+        audience = {"audience_evidence_status": "download_proxy_only",
+                    "geography_and_environment_scope": "Global/store downloads; not India active audience",
+                    "verification_assessment": "Not a monthly audience metric"}
+        source = {"source_row_number": "2", "source_property_name": "App", "source_type": "OTT",
+                  "phase2_status": "app_listing_ads_claim_only"}
+        self.assertEqual(score_record(source, {}, audience)["audience_score_25"], 2)
+
+    def test_audience_register_must_match_all_source_rows(self):
+        sources = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        trackers = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        audience = [{"source_row_number": "2", "property": "A", "inventory_type": "Web"}]
+        with self.assertRaisesRegex(ValueError, "Audience evidence row coverage mismatch"):
+            build_scores(sources, trackers, audience)
+
+    def test_audience_property_mismatch_is_rejected(self):
+        sources = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        trackers = [{"source_row_number": "1", "source_property_name": "A", "source_type": "Web"}]
+        audience = [{"source_row_number": "1", "property": "B", "inventory_type": "Web"}]
+        with self.assertRaisesRegex(ValueError, "audience property does not match"):
+            build_scores(sources, trackers, audience)
     def test_property_scope_caveat_caps_broad_annual_report_mau_match(self):
         source = {
             "source_row_number": "3", "source_property_name": "ZEE5",
