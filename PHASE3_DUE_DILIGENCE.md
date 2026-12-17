@@ -79,3 +79,8 @@ See [`phase3_evidence_tracker.csv`](phase3_evidence_tracker.csv). It carries all
 - Never interpret cumulative downloads as monthly audience.
 - Never equate ad-supported app status with proven India ad sales.
 - Never call an aggregator's combined audience incremental reach without overlap evidence.
+
+
+## Public-source audience update (17 December 2026)
+
+The public-source research queue has been extended with a six-domain November 2026 Semrush traffic benchmark and an OTT/CTV audience clarification memo. See [public audience and traffic review](research/phase3_public_audience_traffic_review_2026-12-17.md) and [web traffic dataset](data/phase3_web_traffic_benchmarks.csv). These are directional visits and market/portfolio/device metrics only; they do not establish unique audience or sellable impressions. No outreach was sent. The remaining activation gates still require publisher/SSP evidence.
