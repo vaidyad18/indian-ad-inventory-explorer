@@ -72,6 +72,24 @@ class InventoryValuationTests(unittest.TestCase):
         result = valuation.evaluate(row)
         self.assertEqual(result["status"], "insufficient_data")
 
+    def test_non_finite_impressions_are_rejected(self):
+        row = self.base()
+        row["monthly_eligible_ad_impressions"] = "Infinity"
+        with self.assertRaisesRegex(ValueError, "must be a finite number"):
+            valuation.evaluate(row)
+
+    def test_nan_fill_rate_is_rejected(self):
+        row = self.base()
+        row["fill_rate_percent"] = "NaN"
+        with self.assertRaisesRegex(ValueError, "must be a finite number"):
+            valuation.evaluate(row)
+
+    def test_non_finite_net_cpm_is_rejected(self):
+        row = self.base()
+        row["net_cpm"] = "Infinity"
+        with self.assertRaisesRegex(ValueError, "must be a finite number"):
+            valuation.evaluate(row)
+
 
 if __name__ == "__main__":
     unittest.main()
