@@ -18,7 +18,7 @@ Every derived field carries a status (Known or Estimated), a method and a confid
 | Geography | Retain India as the planning market. Top-8-metro and state weights are estimated from content/language orientation; they are not measured geo reports. |
 | Content category | Map the publisher/app editorial or product proposition into the assignment's fixed taxonomy. |
 | Languages | Estimate the supported content languages from the publisher proposition and regional focus. Multi-language profiles deliberately include the Indian-language variants where relevant. |
-| Floor CPM | Apply a property-specific 60%-80% planning factor to the supplied indicative CPM. This is a negotiation scenario only, not a publisher quote or market-clearing floor. It never exceeds the corresponding source CPM. |
+| Floor CPM | Apply a property-specific 60%-80% planning factor to the supplied indicative CPM. This is a negotiation scenario only, not a publisher quote or market-clearing floor. It never exceeds the corresponding source CPM. The explorer's required CPM range filter operates on this estimated floor; the original source CPM remains separately visible. |
 | Gender | Property/category-specific planning prior. Male, Female and Unknown sum to 100%. Unknown means not classified in this model; it is not a third measured demographic estimate. |
 | Age | Category/content-specific planning prior for 18-24, 25-34, 35-44, 45-54 and 55+. Shares sum to 100%. |
 | Household income | Planning prior for the five monthly household income bands defined in the assignment. Shares sum to 100%. |
