@@ -261,3 +261,16 @@ The Phase 3 structural validator now checks that the six web benchmark rows map 
 The 30-row audience evidence register has been refreshed with the latest public-source distinctions. JioHotstar now records the separate 390M CLSA-referenced claim alongside the 451M detailed annual-report narrative and 114M summary-panel conflict. ZEE5's FY26 streaming minutes and Zee portfolio reach are explicitly separated from ZEE5 MAU. ZEE5 CTV's 50M connected-device footprint is recorded as devices, not people or unique viewers. Samsung's TRAI disclosure is used for service/ad-control context only. Moneycontrol's Comscore-reported October 2026 total digital unique visitors (49.98M) is added alongside March 2026 (44.86M), without blending the periods. Aaj Tak's FY26 multiplatform/social audience, mobile-app metrics and website traffic remain separate.
 
 The supplementary November web-traffic benchmark is stored separately because Semrush reports visits, not unique users. This preserves metric integrity and the original supplied monthly-user inputs. See [updated audience evidence register](../data/phase3_audience_evidence_register.csv), [web traffic dataset](../data/phase3_web_traffic_benchmarks.csv), and [public audience review](phase3_public_audience_traffic_review_2026-12-17.md).
+
+
+## Public-only commercial and production schain check (17 December 2026)
+
+A further public-source-only review was completed without contacting publishers, agencies, SSPs or exchanges. The findings are recorded in [the public-only commercial evidence check](phase3_public_only_commercial_evidence_check_2026-12-17.md).
+
+The review found an official JioHotstar self-serve trial offer showing ₹45 CPM display and ₹75 CPM video on entertainment content, with a ₹50,000 starting campaign budget. These are public self-serve prices, not negotiated enterprise terms, a CTV-specific rate confirmation or guaranteed impression delivery. They have been added to `data/phase3_public_rate_benchmarks.csv` with an explicit official self-serve source type.
+
+ZEE5's official documentation confirms CPM/CPCV video and CPM/CPC display models but no numeric rate. Moneycontrol's current page confirms CPD/CPM/CPC buying but does not publish a current numeric rate. Cricbuzz and HT publish advertising enquiry/media-kit routes; Jagran publishes web formats and a self-serve booking flow whose cost depends on location and impression volume. No current public numeric publisher quote was verified for Samsung TV Plus, Eenadu or Aaj Tak. An older Moneycontrol rate-card page was found but excluded from current quote comparison because its validity could not be established.
+
+No public property-specific guarantee of India-addressable ad impressions was found. Public OpenRTB/IAB and SSP examples are illustrative protocol documentation, not genuine production bid requests from any shortlisted publisher. **Zero provenance-verifiable production schain samples were found.** The schain validator remains tooling only.
+
+No outreach was performed. Publisher-issued negotiated quotes, guaranteed India impressions and production bid-request verification remain open external evidence gates. Commercial qualification remains 0/30.
