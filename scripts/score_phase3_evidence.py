@@ -137,8 +137,27 @@ def score_record(source, tracker=None):
     }
 
 def build_scores(sources, trackers):
-    by_row = {str(x.get("source_row_number", "")): x for x in trackers}
-    return [score_record(row, by_row.get(str(row.get("source_row_number", "")))) for row in sources]
+    source_ids = [str(row.get("source_row_number", "")).strip() for row in sources]
+    tracker_ids = [str(row.get("source_row_number", "")).strip() for row in trackers]
+    if any(not value for value in source_ids + tracker_ids):
+        raise ValueError("Source and tracker rows must have non-blank source_row_number values")
+    if len(set(source_ids)) != len(source_ids):
+        raise ValueError("Duplicate source_row_number in source records")
+    if len(set(tracker_ids)) != len(tracker_ids):
+        raise ValueError("Duplicate source_row_number in evidence tracker")
+    if set(source_ids) != set(tracker_ids):
+        missing = sorted(set(source_ids) - set(tracker_ids))
+        unexpected = sorted(set(tracker_ids) - set(source_ids))
+        raise ValueError(f"Evidence tracker row coverage mismatch; missing={missing}, unexpected={unexpected}")
+    by_row = {str(x["source_row_number"]).strip(): x for x in trackers}
+    for source in sources:
+        number = str(source["source_row_number"]).strip()
+        tracker = by_row[number]
+        if tracker.get("source_property_name") != source.get("source_property_name"):
+            raise ValueError(f"Source row {number}: tracker property does not match Phase 2")
+        if tracker.get("source_type") != source.get("source_type"):
+            raise ValueError(f"Source row {number}: tracker inventory type does not match Phase 2")
+    return [score_record(row, by_row[str(row["source_row_number"]).strip()]) for row in sources]
 
 def build_report(scores):
     lines = [
