@@ -44,7 +44,7 @@ Navbharat Times and Live Hindustan were also fetched successfully, but their Pha
 
 1. **No bid-request SupplyChain object (schain) was inspected.** Obtain representative OpenRTB bid-request samples from the buying platform/SSP and reconcile every node to the publisher's declared seller path.
 2. **No India-specific eligibility was established.** A global ads.txt/sellers.json entry is not evidence that a seller has India inventory rights or India-eligible traffic.
-3. **No app-ads.txt audit was performed for OTT/CTV.** Exact app package/bundle identifiers and official developer domains must first be confirmed from the relevant app-store listings. Do not infer a developer domain from the brand website.
+3. **This 16 December website audit did not include app-ads.txt.** A separate Android mobile app-ads audit was subsequently run on 16 December 2026 at 19:23 UTC for JioHotstar, ZEE5 and Aaj Tak. JioHotstar and Aaj Tak returned HTTP 200 with 1,077 and 662 declarations respectively; ZEE5 returned HTTP 403. These are Android mobile app scopes only and do not validate CTV bundle IDs. See `data/supply_chain_audit/app_ads_endpoint_results.csv` and `research/phase3_ott_ctv_app_identity_review_2026-12-16.md`.
 4. **No publisher authorization or commercial terms were confirmed.** Obtain written confirmation of the contracting entity, property, format, geography, inventory owner, rate, delivery commitment and make-good terms.
 5. **No impression quality or delivery was measured.** Viewability, IVT, frequency, completion, and delivery reporting require campaign or bidstream evidence.
 
@@ -59,3 +59,8 @@ Navbharat Times and Live Hindustan were also fetched successfully, but their Pha
 ## Evidence handling
 
 The original downloaded GitHub Actions artifact contains the full 11,165-row `seller_reconciliation_results.csv` and the fetched ads.txt/sellers.json snapshots. The repository stores the endpoint summary and compact property-level reconciliation to keep the committed evidence concise. Preserve the original artifact for row-level follow-up and reruns.
+
+
+## Later app-ads audit addendum (17 December 2026)
+
+The Android mobile app-ads audit is separate from the website ads.txt results above. It fetched two of three endpoints: JioHotstar (1,077 declarations) and Aaj Tak (662 declarations). ZEE5 returned HTTP 403, so the file could not be retrieved; this is not evidence that ZEE5 lacks app-ads.txt. The seller reconciliation aggregate is diagnostic and must not be attributed to an individual app. No CTV bundle-specific app-ads audit or production schain validation has been completed. The repository's app-ads procedure, endpoint results and seller declarations contain the structured evidence.
