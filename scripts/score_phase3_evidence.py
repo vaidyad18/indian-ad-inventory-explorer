@@ -2,7 +2,6 @@
 """Score inventory evidence coverage; this is not a media-quality or activation score."""
 import argparse
 import csv
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,6 +70,8 @@ def score_record(source, tracker=None, audience_record=None):
         audience = min(audience, 2)
     if any(term in assessment for term in ("not independently validated", "not a monthly audience", "no audience metric", "unverified", "not property-specific")):
         audience = min(audience, 5)
+    if "web/app scope not separately stated" in scope or "mapping still needs confirmation" in scope or "mapping pending" in scope:
+        audience = min(audience, 12)
     if any(x in status for x in ("aggregator", "device_or_distribution", "blocking_product", "ambiguous")):
         audience = 0
     if prop_type == "ctv" and "android" in scope:
