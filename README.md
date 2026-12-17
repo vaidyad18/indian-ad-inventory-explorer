@@ -93,3 +93,8 @@ All repository changes for this workstream are made directly on `main`. No featu
 ## Consolidated buyer dashboard
 
 Run `python scripts/build_phase3_dashboard.py` to generate `research/PHASE3_BUYER_DASHBOARD.md` and `data/phase3_dashboard_summary.json`. The dashboard summarizes the 30-row decision register, P1 outreach tracker, quote intake and buyer evaluation template. It counts only recorded inputs; blank templates are not treated as publisher responses, quotes or passed qualification gates. The Phase 3 GitHub Actions workflow builds the dashboard and uploads it with the validation summary.
+
+
+## Audience evidence register
+
+`data/phase3_audience_evidence_register.csv` classifies the audience evidence for all 30 source rows, preserving the original supplied monthly-user values and recording metric type, period, geography, environment, measurement source, verification status and permitted use. It distinguishes property-level Comscore disclosures from publisher portfolio metrics, downloads, market-level audience context and unverified source claims. See [audience evidence methodology](research/phase3_audience_evidence_register_methodology.md).
