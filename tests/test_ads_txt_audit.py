@@ -32,6 +32,17 @@ example.org, pub-456, UNKNOWN
         payload = '{"sellers":[{"seller_id":"abc","name":"One"},{"seller_id":"abc","name":"Two"}]}'
         self.assertEqual(len(audit_ads_txt.parse_sellers_json(payload)["abc"]), 2)
 
+    def test_sellers_json_requires_sellers_array(self):
+        for payload in ("{}", '{"sellers": {}}', '{"sellers": null}', "[]"):
+            with self.subTest(payload=payload):
+                with self.assertRaisesRegex(ValueError, "sellers array"):
+                    audit_ads_txt.parse_sellers_json(payload)
+
+    def test_sellers_json_ignores_malformed_seller_entries(self):
+        payload = '{"sellers":[null,{},{"seller_id":""},{"seller_id":" valid-id ","name":"Valid"}]}'
+        index = audit_ads_txt.parse_sellers_json(payload)
+        self.assertEqual(index["valid-id"][0]["name"], "Valid")
+        self.assertEqual(len(index), 1)
     def test_only_https_urls_are_allowed(self):
         with self.assertRaises(ValueError):
             audit_ads_txt.safe_https_url("http://example.com/ads.txt")
