@@ -13,6 +13,12 @@ class BuyerEvaluationTests(unittest.TestCase):
             "audience_score_0_5": "5", "price_score_0_5": "4",
             "delivery_score_0_5": "4", "supply_chain_score_0_5": "5",
             "commercial_terms_score_0_5": "4", "format_targeting_score_0_5": "5",
+            "audience_evidence": "Source document A, dated 2026-12-01",
+            "price_evidence": "Written quote Q-123, dated 2026-12-01",
+            "delivery_evidence": "Delivery report D-123",
+            "supply_chain_evidence": "ads.txt and schain sample S-123",
+            "commercial_terms_evidence": "Signed terms document T-123",
+            "format_targeting_evidence": "Publisher format specification F-123",
             "india_inventory_rights_gate": "pass", "delivery_reporting_gate": "pass",
             "supply_chain_authorization_gate": "pass", "commercial_terms_gate": "pass",
         }
@@ -24,6 +30,9 @@ class BuyerEvaluationTests(unittest.TestCase):
         self.assertEqual(result["weighted_score_100"], 90.0)
         self.assertEqual(result["evaluation_status"], "buyer_shortlist_candidate")
 
+    def test_score_without_evidence_note_is_insufficient(self):
+        result = score_row(self.row(price_evidence=""))
+        self.assertEqual(result["evaluation_status"], "insufficient_scoring_evidence")
     def test_pending_gate_prevents_candidate_status(self):
         result = score_row(self.row(commercial_terms_gate="pending"))
         self.assertEqual(result["evaluation_status"], "review_required_pending_gates")
