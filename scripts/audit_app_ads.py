@@ -42,6 +42,26 @@ def assess_seller_record(seller):
         return "incomplete_nonconfidential_record"
     return "complete_nonconfidential_record"
 
+def assess_relationship_consistency(relationship, seller):
+    """Compare ads.txt relationship with sellers.json seller_type as a review signal only."""
+    if not isinstance(seller, dict):
+        return "not_assessed"
+    seller_type = str(seller.get("seller_type") or "").strip().upper()
+    relationship = str(relationship or "").strip().upper()
+    if relationship not in {"DIRECT", "RESELLER"} or seller_type not in {"PUBLISHER", "INTERMEDIARY", "BOTH"}:
+        return "not_assessed_unknown_or_invalid_type"
+    if seller_type == "BOTH":
+        return "consistent_type_both"
+    if relationship == "DIRECT" and seller_type == "PUBLISHER":
+        return "consistent_direct_publisher"
+    if relationship == "RESELLER" and seller_type == "INTERMEDIARY":
+        return "consistent_reseller_intermediary"
+    if relationship == "DIRECT" and seller_type == "INTERMEDIARY":
+        return "review_direct_intermediary_combination"
+    if relationship == "RESELLER" and seller_type == "PUBLISHER":
+        return "review_reseller_publisher_combination"
+    return "not_assessed_unknown_or_invalid_type"
+
 def safe_https_url(url):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
@@ -197,6 +217,7 @@ def main():
                     "seller_domain": seller.get("domain", ""),
                     "seller_type": seller.get("seller_type", ""),
                     "seller_record_quality": assess_seller_record(seller) if match_status == "matched" else "not_assessed",
+                    "relationship_consistency_status": assess_relationship_consistency(row["relationship"], seller) if match_status == "matched" else "not_assessed",
                     "is_confidential": seller.get("is_confidential", ""),
                     "sellers_json_snapshot": lookup["snapshot"],
                     "sellers_json_error": lookup["error"],
@@ -231,6 +252,7 @@ def main():
         "duplicate_seller_ids": sum(x["seller_match_status"] == "duplicate_seller_id" for x in declarations),
         "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in declarations),
         "seller_record_quality_counts": dict(Counter(x["seller_record_quality"] for x in declarations)),
+        "relationship_consistency_counts": dict(Counter(x["relationship_consistency_status"] for x in declarations)),
         "scope_warning": "A parsed app-ads.txt declaration does not prove app/bundle mapping, India eligibility, sellers.json identity, bid-request routing, delivery or commercial rights.",
     }
     (OUT / "app_ads_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
