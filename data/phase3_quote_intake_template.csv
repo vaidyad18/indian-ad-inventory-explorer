@@ -1,0 +1,2 @@
+property,inventory_type,format,device,quote_type,quoted_rate,currency,impressions_basis,guaranteed_impressions,forecast_impressions,forecast_clicks,days_included,platform_fee_percent,agency_fee_percent,targeting_fee_percent,adserving_fee_per_1000,tax_percent,viewability_percent,vtr_percent,invalid_traffic_percent,quote_date,quote_source,notes
+JioHotstar,OTT,Non-skippable video,Mobile,CPM,,,,,,,,,,,,,,,,,,
