@@ -73,9 +73,11 @@ def fetch(url):
         body = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             raise ValueError(f"Response exceeded {MAX_BYTES} bytes: {url}")
+        final_url = response.geturl()
+        safe_https_url(final_url)
         return {
             "status": getattr(response, "status", 200),
-            "final_url": response.geturl(),
+            "final_url": final_url,
             "content_type": response.headers.get("Content-Type", ""),
             "body": body.decode("utf-8-sig", errors="replace"),
         }
@@ -143,7 +145,7 @@ def main():
                     }
                 except Exception as exc:
                     seller_cache[system] = {
-                        "status": "invalid_sellers_json" if isinstance(exc, ValueError) and "sellers.json must be" in str(exc) else "fetch_error",
+                        "status": "invalid_sellers_json" if isinstance(exc, json.JSONDecodeError) or (isinstance(exc, ValueError) and "sellers.json must be" in str(exc)) else "fetch_error",
                         "index": {}, "url": seller_url, "snapshot": "",
                         "error": f"{type(exc).__name__}: {exc}",
                     }
