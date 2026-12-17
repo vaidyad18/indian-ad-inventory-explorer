@@ -217,3 +217,8 @@ A deterministic evidence-completeness scoring utility is now available at `scrip
 The tool generates `data/phase3_evidence_scores.csv` and `research/phase3_evidence_scoring_report.md`. It deliberately gives little credit to cumulative downloads, broad market-level audience totals and unverified marketing claims. Public ads.txt/app-ads.txt and sellers.json checks receive limited credit; no production schain or delivery-quality points are awarded because genuine samples and campaign delivery evidence are absent.
 
 The score measures evidence coverage only. It is not a reach, inventory quality, performance, fraud, or activation score. **All 30 records remain commercially unqualified.** The original source CPM and monthly-user values are not modified. Run locally with `python scripts/score_phase3_evidence.py`; unit tests are in `tests/test_phase3_evidence_scoring.py`.
+
+
+## Buyer-facing P1 shortlist (17 December 2026)
+
+A separate buyer-facing shortlist is available in `research/phase3_buyer_priority_shortlist.md`, with a row-level CSV at `data/phase3_buyer_priority_shortlist.csv`. It preserves the 11 P1 scopes across OTT, CTV and web, identifies the buyer case and the critical pre-buy gates, and keeps pricing observations separate from publisher quotes. P1 remains a research priority only. No outreach was sent and no property is commercially qualified for activation.
