@@ -43,6 +43,15 @@ class BuyerEvaluationTests(unittest.TestCase):
         result = score_row(self.row(price_score_0_5="6"))
         self.assertEqual(result["evaluation_status"], "invalid_input")
 
+    def test_nan_score_is_invalid(self):
+        result = score_row(self.row(price_score_0_5="NaN"))
+        self.assertEqual(result["evaluation_status"], "invalid_input")
+        self.assertIn("must be finite", result["validation_errors"])
+
+    def test_infinite_score_is_invalid(self):
+        result = score_row(self.row(price_score_0_5="Infinity"))
+        self.assertEqual(result["evaluation_status"], "invalid_input")
+
 
 if __name__ == "__main__":
     unittest.main()
