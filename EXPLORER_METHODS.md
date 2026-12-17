@@ -46,7 +46,7 @@ Other rows can appear as conditional candidates even where India MAU, inventory 
 
 ## Premium-video candidate flag
 
-The optional Premium-video candidates filter is a cautious planning flag for JioHotstar, ZEE5 and Samsung TV Plus where public publisher/format evidence is stronger. It is not a viewability, brand-safety, audience-quality or deal guarantee. The assignment's test brief preset selects Video inventory and does not silently turn this optional flag on.
+The optional Premium-video candidates filter is a cautious planning flag for JioHotstar, ZEE5 and Samsung TV Plus where public publisher/format evidence is stronger. It is not a viewability, brand-safety, audience-quality or deal guarantee. The assignment's test brief preset selects Video inventory and turns this optional flag on to operationalize the brief's 'premium video' requirement. The flag remains a planning classification, not an independent quality certification.
 
 ## Reproducibility
 
