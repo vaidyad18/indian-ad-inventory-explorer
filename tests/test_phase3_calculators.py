@@ -93,6 +93,18 @@ class InventoryValuationTests(unittest.TestCase):
         result = valuation.evaluate(row)
         self.assertEqual(result["status"], "insufficient_data")
 
+    def test_non_inr_valuation_requires_conversion(self):
+        row = self.base()
+        row["currency"] = "USD"
+        result = valuation.evaluate(row)
+        self.assertEqual(result["status"], "currency_conversion_required")
+        self.assertEqual(result["monthly_revenue_estimate"], "")
+
+    def test_zero_impressions_are_rejected(self):
+        row = self.base()
+        row["monthly_eligible_ad_impressions"] = "0"
+        with self.assertRaisesRegex(ValueError, "impressions and net CPM must be positive"):
+            valuation.evaluate(row)
     def test_non_finite_impressions_are_rejected(self):
         row = self.base()
         row["monthly_eligible_ad_impressions"] = "Infinity"
