@@ -1,6 +1,6 @@
 # Phase 3 - Final commercial due-diligence report
 
-**Research cut-off:** 16 December 2026  
+**Research cut-off:** 17 December 2026  
 **Universe:** 30 source records (10 OTT, 10 CTV, 10 Web)  
 **Repository branch:** `main`  
 **Decision status:** Public-source research and buyer-side prioritization complete; external commercial and live supply-path validation remains open.
@@ -254,3 +254,10 @@ The P1 order is retained as an evidence-readiness/buyer-workflow ranking, not a 
 ## Validation update for the web traffic benchmark
 
 The Phase 3 structural validator now checks that the six web benchmark rows map to the intended P1 web source rows, remain explicitly labelled as November 2026 estimated visits, reconcile India visit estimates to the reported country share, and have device shares summing to 100%. A focused four-test unit module covers those same safeguards. The Phase 3 workflow path filters now include Phase 3 research notes and datasets, so changes to these evidence files are not silently skipped by pull-request validation. The new checks still require a fresh workflow run; no new run is claimed here.
+
+
+## Audience register refresh (17 December 2026)
+
+The 30-row audience evidence register has been refreshed with the latest public-source distinctions. JioHotstar now records the separate 390M CLSA-referenced claim alongside the 451M detailed annual-report narrative and 114M summary-panel conflict. ZEE5's FY26 streaming minutes and Zee portfolio reach are explicitly separated from ZEE5 MAU. ZEE5 CTV's 50M connected-device footprint is recorded as devices, not people or unique viewers. Samsung's TRAI disclosure is used for service/ad-control context only. Moneycontrol's Comscore-reported October 2026 total digital unique visitors (49.98M) is added alongside March 2026 (44.86M), without blending the periods. Aaj Tak's FY26 multiplatform/social audience, mobile-app metrics and website traffic remain separate.
+
+The supplementary November web-traffic benchmark is stored separately because Semrush reports visits, not unique users. This preserves metric integrity and the original supplied monthly-user inputs. See [updated audience evidence register](../data/phase3_audience_evidence_register.csv), [web traffic dataset](../data/phase3_web_traffic_benchmarks.csv), and [public audience review](phase3_public_audience_traffic_review_2026-12-17.md).
