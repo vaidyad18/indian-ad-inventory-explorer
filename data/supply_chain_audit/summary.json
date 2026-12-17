@@ -10,6 +10,6 @@
   "seller_json_unavailable": 1347,
   "duplicate_seller_ids": 146,
   "interpretation": "Point-in-time public-file reconciliation only. A seller ID match does not prove transaction-level routing, India eligibility, publisher ownership, or commercial authorization.",
-  "app_ads_scope": "OTT/CTV app-ads.txt not audited because exact app developer domains/package IDs were not fully established in the tracker.",
+  "app_ads_scope": "Separate Android mobile app-ads audit completed 2026-12-16 for JioHotstar (HTTP 200; 1,077 declarations), ZEE5 (HTTP 403; unavailable) and Aaj Tak (HTTP 200; 662 declarations). These results do not establish CTV bundle identity or CTV app-ads scope.",
   "raw_artifact": "The full seller_reconciliation_results.csv and snapshots remain in the downloaded phase3-supply-chain-audit GitHub Actions artifact."
 }
