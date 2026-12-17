@@ -104,18 +104,18 @@ example.org, pub-456, UNKNOWN
         self.assertEqual(audit_ads_txt.assess_seller_domain({"domain": ""}), "missing_seller_domain")
         self.assertEqual(audit_ads_txt.assess_seller_domain({}), "missing_seller_domain")
     def test_parser_rejects_malformed_record_field_counts_and_domains(self):
-        body = "good-ssp.example, seller-1, DIRECT\\n"
-        body += "extra.example, seller-2, RESELLER, cert, unexpected\\n"
-        body += "bad domain, seller-3, DIRECT\\n"
-        body += "valid.example, seller id with spaces, DIRECT\\n"
-        body += "valid.example, seller-4, DIRECT, cert\\n"
+        body = "good-ssp.example, seller-1, DIRECT\n"
+        body += "extra.example, seller-2, RESELLER, cert, unexpected\n"
+        body += "bad domain, seller-3, DIRECT\n"
+        body += "valid.example, seller id with spaces, DIRECT\n"
+        body += "valid.example, seller-4, DIRECT, cert\n"
         rows = audit_ads_txt.parse_ads_txt(body)
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["seller_id"], "seller-1")
         self.assertEqual(rows[1]["certification_authority_id"], "cert")
 
     def test_metadata_directives_are_captured_separately_from_seller_rows(self):
-        body = "# comment\\nOWNERDOMAIN=publisher.example\\nMANAGERDOMAIN=manager.example, IN\\nINVENTORYPARTNERDOMAIN=content.example\\nCUSTOMVAR=value\\nexchange.example, seller-1, DIRECT\\n"
+        body = "# comment\nOWNERDOMAIN=publisher.example\nMANAGERDOMAIN=manager.example, IN\nINVENTORYPARTNERDOMAIN=content.example\nCUSTOMVAR=value\nexchange.example, seller-1, DIRECT\n"
         rows = audit_ads_txt.parse_metadata_directives(body)
         self.assertEqual([x["directive"] for x in rows], ["OWNERDOMAIN", "MANAGERDOMAIN", "INVENTORYPARTNERDOMAIN", "CUSTOMVAR"])
         self.assertEqual(sum(x["recognized"] for x in rows), 3)
