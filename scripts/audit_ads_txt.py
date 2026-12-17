@@ -308,6 +308,9 @@ def main():
         "exact_duplicate_declaration_rows": sum(r["is_exact_duplicate_declaration"] for r in detail_rows),
         "seller_record_quality_counts": dict(Counter(r["seller_record_quality"] for r in detail_rows)),
         "relationship_consistency_counts": dict(Counter(r["relationship_consistency_status"] for r in detail_rows)),
+        "seller_domain_format_counts": dict(Counter(r["seller_domain_format_status"] for r in detail_rows)),
+        "sellers_json_endpoint_domain_counts": dict(Counter(r["sellers_json_endpoint_domain_status"] for r in detail_rows)),
+        "ads_txt_endpoint_domain_counts": dict(Counter(r.get("endpoint_domain_status", "not_assessed") for r in endpoint_rows)),
         "scope_warning": "A sellers.json match does not prove the seller handled a real impression or that the impression was India-eligible. Validate actual bid-request schain separately.",
         "app_ads_warning": "OTT/CTV app-ads.txt checks are not attempted unless the exact developer domain is established and explicitly recorded in the tracker.",
     }
