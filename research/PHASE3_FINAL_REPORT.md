@@ -197,3 +197,14 @@ No genuine production OpenRTB schain samples are present in the repository. The 
 No publisher or SSP emails have been sent as part of this update. Work can continue using public sources and already-collected files, but the following gates remain open: exact India-addressable impressions by device and format, current commercial terms, CTV bundle mapping, India-specific seller authorization, production schain, and delivery-quality evidence.
 
 **Decision remains unchanged: zero of the 30 properties are commercially qualified for activation.** P1 denotes research priority only. Public ads.txt/app-ads.txt declarations and sellers.json matches are diagnostic evidence, not transaction proof or commercial approval.
+
+
+## India OTT/CTV audience and rate benchmark update (17 December 2026)
+
+A separate public benchmark layer has been added in [the audience and rate benchmark memo](phase3_ott_ctv_audience_and_rate_benchmarks_2026-12-17.md) and [the structured rate dataset](../data/phase3_public_rate_benchmarks.csv).
+
+Market context: Ormax's 2026 report is reported as estimating 664.9M Indian online-video viewers and 206.9M CTV viewers. A separate WPP Media / The Trade Desk study executed by Ormax is reported as estimating 207M CTV viewers across 62-65M households. These are market-wide estimates, not reach figures for any named platform. Co-viewing and household-level measurement make it inappropriate to equate one CTV impression with one unique individual or to inflate impressions into verified reach.
+
+Pricing context: the benchmark CSV separates CBC government procurement L-1 rates from third-party marketplace listings. CBC rates are not commercial publisher quotes. Marketplace rates are listed base prices, not verified deal prices or proof of availability. Format, device, duration, tax and buying context remain separate; do not blend these rates into a single market CPM.
+
+This research does not change property priorities or qualification. No publisher/SSP outreach was sent and no new transaction-level or publisher-specific audience evidence was obtained. Commercial qualification remains 0/30.
