@@ -42,7 +42,7 @@ The **Load evaluation brief** preset selects:
 - Hindi OR English
 - Video media
 - Premium-video candidate properties
-- Source CPM below ₹250
+- Estimated floor CPM below ₹250
 
 The app displays both the source CPM and the estimated floor CPM. The scenario's ₹250 ceiling is applied to the estimated floor CPM. Original source CPM remains visible for comparison.
 
