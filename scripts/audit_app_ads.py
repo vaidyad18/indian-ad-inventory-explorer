@@ -7,6 +7,7 @@ bundle, seller or declaration applies to a particular India bid request.
 import csv
 import json
 import re
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -49,6 +50,24 @@ def parse_app_ads_txt(text):
         })
     return rows
 
+
+def annotate_duplicate_declarations(entries):
+    """Mark exact repeated seller declarations without collapsing source lines."""
+    keys = [(
+        row["ad_system_domain"], row["seller_id"], row["relationship"],
+        row["certification_authority_id"],
+    ) for row in entries]
+    counts = Counter(keys)
+    seen = Counter()
+    annotated = []
+    for row, key in zip(entries, keys):
+        seen[key] += 1
+        annotated.append({
+            **row,
+            "exact_declaration_count": counts[key],
+            "is_exact_duplicate_declaration": seen[key] > 1,
+        })
+    return annotated
 
 def parse_sellers_json(payload):
     """Index seller objects by seller_id, retaining duplicate IDs."""
@@ -107,7 +126,7 @@ def main():
             safe_host = re.sub(r"[^a-zA-Z0-9.-]+", "_", host)
             snapshot = SNAPSHOTS / f"{safe_host}_app-ads.txt"
             snapshot.write_text(response["body"], encoding="utf-8")
-            parsed = parse_app_ads_txt(response["body"])
+            parsed = annotate_duplicate_declarations(parse_app_ads_txt(response["body"]))
             endpoints.append({
                 **base,
                 "final_url": response["final_url"],
@@ -117,6 +136,7 @@ def main():
                 "seller_declaration_count": len(parsed),
                 "direct_count": sum(x["relationship"] == "DIRECT" for x in parsed),
                 "reseller_count": sum(x["relationship"] == "RESELLER" for x in parsed),
+                "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in parsed),
                 "snapshot_file": str(snapshot.relative_to(ROOT)),
                 "status": "fetched" if parsed else "fetched_no_valid_seller_lines",
                 "error": "",
@@ -151,6 +171,8 @@ def main():
                     "sellers_json_status": lookup["status"],
                     "sellers_json_url": lookup["url"],
                     "seller_match_status": match_status,
+                    "exact_declaration_count": row["exact_declaration_count"],
+                    "is_exact_duplicate_declaration": row["is_exact_duplicate_declaration"],
                     "seller_name": seller.get("name", ""),
                     "seller_domain": seller.get("domain", ""),
                     "seller_type": seller.get("seller_type", ""),
