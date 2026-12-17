@@ -34,6 +34,9 @@ def evaluate(row):
     impressions = dec(row, "monthly_eligible_ad_impressions")
     fill = dec(row, "fill_rate_percent")
     cpm = dec(row, "net_cpm")
+    for key, value in (("monthly_eligible_ad_impressions", impressions), ("fill_rate_percent", fill), ("net_cpm", cpm)):
+        if not value.is_finite():
+            raise ValueError(f"{row.get('property')}: {key} must be a finite number")
     if impressions < 0 or cpm < 0:
         raise ValueError(f"{row.get('property')}: impressions and net CPM must be non-negative")
     if fill < 0 or fill > 100:
