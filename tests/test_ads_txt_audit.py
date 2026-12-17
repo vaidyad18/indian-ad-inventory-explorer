@@ -91,6 +91,18 @@ example.org, pub-456, UNKNOWN
 
     def test_relationship_consistency_is_not_assessed_without_unique_seller_record(self):
         self.assertEqual(audit_ads_txt.assess_relationship_consistency("DIRECT", {}), "not_assessed")
+    def test_endpoint_domain_redirect_detection(self):
+        self.assertEqual(audit_ads_txt.assess_endpoint_domain("https://ssp.example/sellers.json", "https://ssp.example/sellers.json"), "same_host_no_domain_redirect")
+        self.assertEqual(audit_ads_txt.assess_endpoint_domain("https://ssp.example/sellers.json", "https://cdn.example/sellers.json"), "cross_host_redirect_review")
+        self.assertEqual(audit_ads_txt.assess_endpoint_domain("https://ssp.example/sellers.json", "http://cdn.example/sellers.json"), "cross_host_redirect_review")
+
+    def test_seller_domain_format_is_not_compared_to_ad_system_domain(self):
+        self.assertEqual(audit_ads_txt.assess_seller_domain({"domain": "publisher.example"}), "valid_seller_domain_format")
+        self.assertEqual(audit_ads_txt.assess_seller_domain({"domain": "PUBLISHER.example."}), "valid_seller_domain_format")
+        self.assertEqual(audit_ads_txt.assess_seller_domain({"domain": "https://publisher.example/path"}), "invalid_seller_domain_format")
+        self.assertEqual(audit_ads_txt.assess_seller_domain({"domain": "publisher.example:443"}), "invalid_seller_domain_format")
+        self.assertEqual(audit_ads_txt.assess_seller_domain({"domain": ""}), "missing_seller_domain")
+        self.assertEqual(audit_ads_txt.assess_seller_domain({}), "missing_seller_domain")
     def test_only_https_urls_are_allowed(self):
         with self.assertRaises(ValueError):
             audit_ads_txt.safe_https_url("http://example.com/ads.txt")
