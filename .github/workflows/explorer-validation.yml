@@ -1,20 +1,8 @@
 name: Explorer validation
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "streamlit_app.py"
-      - "scripts/build_explorer_data.py"
-      - "data/source_inventory.csv"
-      - "data/normalized_inventory.csv"
-      - "data/phase2_inventory_review.csv"
-      - "data/phase3_audience_evidence_register.csv"
-      - "data/phase3_final_decision_register.csv"
-      - "tests/test_explorer_data.py"
-      - "requirements.txt"
-      - ".github/workflows/explorer-validation.yml"
+  # Deliberately manual / PR-only. Direct pushes to main previously generated
+  # excessive notification emails while this repository was being assembled.
   pull_request:
     branches:
       - main
@@ -26,10 +14,14 @@ on:
       - "data/phase2_inventory_review.csv"
       - "data/phase3_audience_evidence_register.csv"
       - "data/phase3_final_decision_register.csv"
-      - "tests/test_explorer_data.py"
+      - "tests/**"
       - "requirements.txt"
       - ".github/workflows/explorer-validation.yml"
   workflow_dispatch:
+
+concurrency:
+  group: explorer-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
