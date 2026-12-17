@@ -204,7 +204,7 @@ def main():
             parsed = annotate_duplicate_declarations(parse_app_ads_txt(response["body"]))
             endpoints.append({
                 **base,
-                "final_url": response["final_url"],
+                "final_url": response["final_url"],\n                "endpoint_domain_status": assess_endpoint_domain(url, response["final_url"]),
                 "http_status": response["status"],
                 "content_type": response["content_type"],
                 "line_count": len(response["body"].splitlines()),
@@ -290,6 +290,9 @@ def main():
         "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in declarations),
         "seller_record_quality_counts": dict(Counter(x["seller_record_quality"] for x in declarations)),
         "relationship_consistency_counts": dict(Counter(x["relationship_consistency_status"] for x in declarations)),
+        "seller_domain_format_counts": dict(Counter(x["seller_domain_format_status"] for x in declarations)),
+        "sellers_json_endpoint_domain_counts": dict(Counter(x["sellers_json_endpoint_domain_status"] for x in declarations)),
+        "app_ads_endpoint_domain_counts": dict(Counter(x.get("endpoint_domain_status", "not_assessed") for x in endpoints)),
         "scope_warning": "A parsed app-ads.txt declaration does not prove app/bundle mapping, India eligibility, sellers.json identity, bid-request routing, delivery or commercial rights.",
     }
     (OUT / "app_ads_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
