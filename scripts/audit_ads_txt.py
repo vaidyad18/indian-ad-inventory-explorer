@@ -248,6 +248,7 @@ def main():
         "seller_json_unavailable": sum(r["seller_match_status"] == "sellers_json_unavailable" for r in detail_rows),
         "duplicate_seller_ids": sum(r["seller_match_status"] == "duplicate_seller_id" for r in detail_rows),
         "exact_duplicate_declaration_rows": sum(r["is_exact_duplicate_declaration"] for r in detail_rows),
+        "seller_record_quality_counts": dict(Counter(r["seller_record_quality"] for r in detail_rows)),
         "scope_warning": "A sellers.json match does not prove the seller handled a real impression or that the impression was India-eligible. Validate actual bid-request schain separately.",
         "app_ads_warning": "OTT/CTV app-ads.txt checks are not attempted unless the exact developer domain is established and explicitly recorded in the tracker.",
     }
