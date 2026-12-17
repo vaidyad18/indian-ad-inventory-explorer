@@ -149,6 +149,43 @@ def parse_metadata_directives(text):
     return rows
 
 
+def extract_owner_manager_domains(metadata):
+    """Return normalized owner domains and manager domain/country pairs."""
+    owners = []
+    managers = []
+    for row in metadata:
+        if row["directive"] == "OWNERDOMAIN":
+            host = normalize_domain_host(row["value"])
+            if host:
+                owners.append(host)
+        elif row["directive"] == "MANAGERDOMAIN":
+            parts = [part.strip() for part in row["value"].split(",")]
+            host = normalize_domain_host(parts[0] if parts else "")
+            country = parts[1].upper() if len(parts) > 1 else ""
+            if host and (not country or re.fullmatch(r"[A-Z]{2}", country)):
+                managers.append({"domain": host, "country": country})
+    return sorted(set(owners)), managers
+
+def assess_owner_manager_alignment(seller, metadata):
+    """Check exact domain references as a neutral linkage signal, not an authorization verdict."""
+    if not isinstance(seller, dict):
+        return "not_assessed"
+    seller_domain = normalize_domain_host(seller.get("domain"))
+    if not seller_domain:
+        return "seller_domain_unavailable_or_invalid"
+    owners, managers = extract_owner_manager_domains(metadata)
+    manager_domains = {row["domain"] for row in managers}
+    owner_match = seller_domain in set(owners)
+    manager_match = seller_domain in manager_domains
+    if owner_match and manager_match:
+        return "matches_owner_and_manager_domain"
+    if owner_match:
+        return "matches_owner_domain"
+    if manager_match:
+        return "matches_manager_domain"
+    if not owners and not managers:
+        return "owner_manager_metadata_not_present"
+    return "not_listed_in_owner_or_manager_metadata"
 def annotate_duplicate_declarations(entries):
     """Mark exact repeated seller declarations without collapsing source lines."""
     keys = [(
@@ -280,6 +317,9 @@ def main():
                     "seller_type": seller.get("seller_type", ""),
                     "seller_record_quality": assess_seller_record(seller) if match_status == "matched" else "not_assessed",
                     "seller_domain_format_status": assess_seller_domain(seller) if match_status == "matched" else "not_assessed",
+                    "owner_domains": ";".join(extract_owner_manager_domains(metadata)[0]),
+                    "manager_domains": ";".join(row["domain"] + ("," + row["country"] if row["country"] else "") for row in extract_owner_manager_domains(metadata)[1]),
+                    "owner_manager_alignment_status": assess_owner_manager_alignment(seller, metadata) if match_status == "matched" else "not_assessed",
                     "sellers_json_endpoint_domain_status": assess_endpoint_domain(sellers_url, lookup["url"]) if lookup["status"] == "fetched" else "not_assessed",
                     "relationship_consistency_status": assess_relationship_consistency(row["relationship"], seller) if match_status == "matched" else "not_assessed",
                     "is_confidential": seller.get("is_confidential", ""),
@@ -318,6 +358,7 @@ def main():
         "seller_record_quality_counts": dict(Counter(x["seller_record_quality"] for x in declarations)),
         "relationship_consistency_counts": dict(Counter(x["relationship_consistency_status"] for x in declarations)),
         "seller_domain_format_counts": dict(Counter(x["seller_domain_format_status"] for x in declarations)),
+        "owner_manager_alignment_counts": dict(Counter(x["owner_manager_alignment_status"] for x in declarations)),
         "sellers_json_endpoint_domain_counts": dict(Counter(x["sellers_json_endpoint_domain_status"] for x in declarations)),
         "app_ads_endpoint_domain_counts": dict(Counter(x.get("endpoint_domain_status", "not_assessed") for x in endpoints)),
         "scope_warning": "A parsed app-ads.txt declaration does not prove app/bundle mapping, India eligibility, sellers.json identity, bid-request routing, delivery or commercial rights.",
