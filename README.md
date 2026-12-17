@@ -80,3 +80,5 @@ The ads.txt audit fetches only HTTPS endpoints already listed in the Phase 3 evi
 ## Branch policy
 
 All repository changes for this workstream are made directly on `main`. No feature branches or pull requests are used.
+
+- `scripts/score_phase3_evidence.py`: deterministic evidence-completeness scoring for the 30 inventory rows; generates `data/phase3_evidence_scores.csv` and `research/phase3_evidence_scoring_report.md`. Scores do not confer commercial qualification.
