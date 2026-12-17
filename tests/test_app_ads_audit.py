@@ -23,6 +23,17 @@ class AppAdsTests(unittest.TestCase):
         )
         self.assertEqual(rows, [])
 
+    def test_sellers_json_requires_sellers_array(self):
+        for payload in ("{}", '{"sellers": {}}', '{"sellers": null}', "[]"):
+            with self.subTest(payload=payload):
+                with self.assertRaisesRegex(ValueError, "sellers array"):
+                    audit_app_ads.parse_sellers_json(payload)
+
+    def test_sellers_json_ignores_malformed_seller_entries(self):
+        payload = '{"sellers":[null,{},{"seller_id":""},{"seller_id":" valid-id ","name":"Valid"}]}'
+        index = audit_app_ads.parse_sellers_json(payload)
+        self.assertEqual(index["valid-id"][0]["name"], "Valid")
+        self.assertEqual(len(index), 1)
     def test_only_https_is_allowed(self):
         with self.assertRaises(ValueError):
             audit_app_ads.safe_https_url("http://example.com/app-ads.txt")
