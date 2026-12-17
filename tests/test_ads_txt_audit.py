@@ -59,6 +59,21 @@ example.org, pub-456, UNKNOWN
         self.assertFalse(rows[0]["is_exact_duplicate_declaration"])
         self.assertTrue(rows[1]["is_exact_duplicate_declaration"])
         self.assertEqual(rows[2]["exact_declaration_count"], 1)
+    def test_seller_record_quality_classifies_confidential_and_incomplete_records(self):
+        cases = [
+            ({"seller_type": "INTERMEDIARY", "is_confidential": True}, "confidential_identity_fields_withheld"),
+            ({"seller_type": "PUBLISHER", "is_confidential": False, "name": "Pub"}, "incomplete_nonconfidential_record"),
+            ({"seller_type": "UNKNOWN", "is_confidential": False, "name": "Pub", "domain": "pub.example"}, "invalid_or_missing_seller_type"),
+            ({"seller_type": "BOTH", "is_confidential": "false", "name": "Pub", "domain": "pub.example"}, "invalid_or_missing_confidentiality_flag"),
+            ({"seller_type": "PUBLISHER", "is_confidential": False, "name": "Pub", "domain": "pub.example"}, "complete_nonconfidential_record"),
+        ]
+        for seller, expected in cases:
+            with self.subTest(seller=seller):
+                self.assertEqual(audit_ads_txt.assess_seller_record(seller), expected)
+
+    def test_confidential_record_with_identity_fields_is_flagged_for_review(self):
+        seller = {"seller_type": "INTERMEDIARY", "is_confidential": True, "name": "Visible", "domain": "visible.example"}
+        self.assertEqual(audit_ads_txt.assess_seller_record(seller), "confidential_flag_with_public_identity_fields")
     def test_only_https_urls_are_allowed(self):
         with self.assertRaises(ValueError):
             audit_ads_txt.safe_https_url("http://example.com/ads.txt")
