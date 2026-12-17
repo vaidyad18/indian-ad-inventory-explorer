@@ -42,3 +42,17 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check Streamlit app syntax
         run: python -m py_compile streamlit_app.py scripts/build_explorer_data.py
+      - name: Smoke test Streamlit startup
+        run: |
+          streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8501/_stcore/health >/dev/null; then
+              echo "Streamlit health endpoint is responding."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/streamlit.log
+          exit 1
