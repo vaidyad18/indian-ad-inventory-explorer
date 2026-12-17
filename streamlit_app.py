@@ -430,27 +430,27 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
 def main() -> None:
     inventory = load_inventory()
 
-st.markdown("""
-<style>
-:root { --ink:#172536; --muted:#718096; --line:#e8edf2; --surface:#ffffff; --soft:#f7f9fb; }
-.stApp { background:#fbfcfd; color:var(--ink); }
-.block-container { max-width:1440px; padding-top:2rem; padding-bottom:3rem; }
-h1,h2,h3 { letter-spacing:-.035em; color:#172536; }
-h1 { font-size:1.85rem !important; font-weight:650 !important; }
-h2 { font-size:1.3rem !important; font-weight:620 !important; }
-h3 { font-size:1.05rem !important; font-weight:620 !important; }
-[data-testid="stMetric"] { background:#fff; border:1px solid var(--line); padding:14px 16px; border-radius:12px; }
-[data-testid="stMetricLabel"] { color:#718096; font-size:.78rem; }
-[data-testid="stMetricValue"] { color:#172536; font-size:1.45rem; }
-[data-testid="stVerticalBlockBorderWrapper"] { border-color:var(--line) !important; border-radius:12px !important; }
-div[data-testid="stExpander"] { background:#fff; border:1px solid var(--line); border-radius:12px; }
-.stButton > button, .stDownloadButton > button { border-radius:8px; min-height:2.45rem; font-weight:550; }
-.stTextInput input, .stSelectbox [data-baseweb="select"], .stMultiSelect [data-baseweb="select"] { border-radius:8px; }
-[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-small, .stCaption { color:var(--muted) !important; }
-hr { border-color:var(--line); }
-</style>
-""", unsafe_allow_html=True)
+    st.markdown("""
+    <style>
+    :root { --ink:#172536; --muted:#718096; --line:#e8edf2; --surface:#ffffff; --soft:#f7f9fb; }
+    .stApp { background:#fbfcfd; color:var(--ink); }
+    .block-container { max-width:1440px; padding-top:2rem; padding-bottom:3rem; }
+    h1,h2,h3 { letter-spacing:-.035em; color:#172536; }
+    h1 { font-size:1.85rem !important; font-weight:650 !important; }
+    h2 { font-size:1.3rem !important; font-weight:620 !important; }
+    h3 { font-size:1.05rem !important; font-weight:620 !important; }
+    [data-testid="stMetric"] { background:#fff; border:1px solid var(--line); padding:14px 16px; border-radius:12px; }
+    [data-testid="stMetricLabel"] { color:#718096; font-size:.78rem; }
+    [data-testid="stMetricValue"] { color:#172536; font-size:1.45rem; }
+    [data-testid="stVerticalBlockBorderWrapper"] { border-color:var(--line) !important; border-radius:12px !important; }
+    div[data-testid="stExpander"] { background:#fff; border:1px solid var(--line); border-radius:12px; }
+    .stButton > button, .stDownloadButton > button { border-radius:8px; min-height:2.45rem; font-weight:550; }
+    .stTextInput input, .stSelectbox [data-baseweb="select"], .stMultiSelect [data-baseweb="select"] { border-radius:8px; }
+    [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    small, .stCaption { color:var(--muted) !important; }
+    hr { border-color:var(--line); }
+    </style>
+    """, unsafe_allow_html=True)
     st.markdown(
         """
         <div style="padding:4px 0 18px;border-bottom:1px solid #e8edf2;margin-bottom:18px">
