@@ -49,6 +49,20 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
                     counts = streamlit_app.segment_user_counts(self.record, filters, dimension)
                     self.assertEqual(sum(counts.values()), expected)
 
+    def test_multi_select_uses_or_and_dimensions_use_and(self):
+        base = self.filters()
+        self.assertTrue(streamlit_app.property_matches(
+            self.record, {**base, "languages": ["Tamil", "Telugu"]}, include_excluded=False
+        ))
+        self.assertTrue(streamlit_app.property_matches(
+            self.record, {**base, "media_types": ["Video"], "languages": ["Tamil"]},
+            include_excluded=False
+        ))
+        self.assertFalse(streamlit_app.property_matches(
+            self.record, {**base, "media_types": ["Video"], "categories": ["__not_a_real_category__"]},
+            include_excluded=False
+        ))
+
     def test_floor_cpm_range_is_the_active_price_filter(self):
         floor = streamlit_app.active_floor(self.record, ["OTT"])
         filters = self.filters(floor_range=(floor, floor))
