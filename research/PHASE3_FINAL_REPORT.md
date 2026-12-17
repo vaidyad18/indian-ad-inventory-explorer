@@ -56,6 +56,10 @@ The canonical row-level decision register is [`data/phase3_final_decision_regist
 - Eenadu has publisher contacts and historical fixed-price homepage roadblock packages. A fixed package is not CPM unless the publisher provides the relevant guaranteed or delivered impression count.
 - Aaj Tak's FY26 audience claims include multiplatform/social scope. They cannot be read as website-only MAU or added to the app audience.
 
+## Property-level audience evidence update
+
+A 30-row audience evidence register now separates measured property metrics from publisher portfolio claims, downloads, availability, market-wide estimates and unverified source values. It flags the conflicting JioHotstar FY26 MAU figures (451M in the detailed narrative versus 114M in the summary panel), records Moneycontrol's 44.86M Comscore total digital unique visitors for March 2026, and keeps Jagran's 119M+ portfolio-level figure and Aaj Tak's 150M multiplatform figure out of single-site MAU comparisons. Aaj Tak's separate 2.0M mobile-app monthly unique visitors for August 2026 remains app-specific and requires exact source-row package mapping. See [`data/phase3_audience_evidence_register.csv`](../data/phase3_audience_evidence_register.csv) and [methodology](phase3_audience_evidence_register_methodology.md).
+
 ## Audience and overlap rules
 
 1. Keep MAU, monthly unique visitors, reach, app downloads, streaming minutes and cumulative installs as separate metrics.
