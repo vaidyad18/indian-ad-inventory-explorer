@@ -204,7 +204,8 @@ def main():
             parsed = annotate_duplicate_declarations(parse_app_ads_txt(response["body"]))
             endpoints.append({
                 **base,
-                "final_url": response["final_url"],\n                "endpoint_domain_status": assess_endpoint_domain(url, response["final_url"]),
+                "final_url": response["final_url"],
+                "endpoint_domain_status": assess_endpoint_domain(url, response["final_url"]),
                 "http_status": response["status"],
                 "content_type": response["content_type"],
                 "line_count": len(response["body"].splitlines()),
