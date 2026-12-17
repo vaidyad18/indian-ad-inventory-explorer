@@ -29,8 +29,11 @@ class EvidenceScoringTests(unittest.TestCase):
             "verified_evidence_and_findings": "Google Play listing says Contains ads and 100M+ downloads.",
             "audience_metric_assessment": "Downloads are cumulative/global and not India MAU.",
         }
-        result = score_record(source, {})
-        self.assertLessEqual(result["audience_score_25"], 3)
+        audience = {"audience_evidence_status": "download_proxy_only",
+                    "geography_and_environment_scope": "Global/store downloads; not India active audience",
+                    "verification_assessment": "Not a monthly audience metric"}
+        result = score_record(source, {}, audience)
+        self.assertEqual(result["audience_score_25"], 2)
         self.assertEqual(result["commercially_qualified"], "No")
 
     def test_build_scores_joins_tracker_by_source_row_and_preserves_count(self):
@@ -46,9 +49,21 @@ class EvidenceScoringTests(unittest.TestCase):
             {"source_row_number": "2", "source_property_name": "B", "source_type": "CTV",
              "supply_chain_status": "not_checked"},
         ]
-        scores = build_scores(sources, trackers)
+        audience = [
+            {"source_row_number": "1", "property": "A", "inventory_type": "Web",
+             "audience_evidence_status": "property_specific_comscore_web_metric",
+             "geography_and_environment_scope": "India property-level web metric",
+             "verification_assessment": "Dated third-party measurement"},
+            {"source_row_number": "2", "property": "B", "inventory_type": "CTV",
+             "audience_evidence_status": "unverified_source_claim",
+             "geography_and_environment_scope": "India scope unknown",
+             "verification_assessment": "Unverified"},
+        ]
+        scores = build_scores(sources, trackers, audience)
         self.assertEqual(len(scores), 2)
         self.assertEqual(scores[0]["supply_chain_score_20"], 10)
+        self.assertEqual(scores[0]["audience_score_25"], 17)
+        self.assertEqual(scores[1]["audience_score_25"], 0)
         self.assertEqual(scores[1]["commercially_qualified"], "No")
         self.assertTrue(scores[1]["key_gaps"])
 
