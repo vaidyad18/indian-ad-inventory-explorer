@@ -208,3 +208,12 @@ Market context: Ormax's 2026 report is reported as estimating 664.9M Indian onli
 Pricing context: the benchmark CSV separates CBC government procurement L-1 rates from third-party marketplace listings. CBC rates are not commercial publisher quotes. Marketplace rates are listed base prices, not verified deal prices or proof of availability. Format, device, duration, tax and buying context remain separate; do not blend these rates into a single market CPM.
 
 This research does not change property priorities or qualification. No publisher/SSP outreach was sent and no new transaction-level or publisher-specific audience evidence was obtained. Commercial qualification remains 0/30.
+
+
+## Evidence coverage scoring model (17 December 2026)
+
+A deterministic evidence-completeness scoring utility is now available at `scripts/score_phase3_evidence.py`. It joins the 30 Phase 2 inventory records to the Phase 3 evidence tracker by source row and scores five dimensions: identity (20), sellable inventory (20), India audience (25), commercial evidence (15), and supply-chain evidence (20).
+
+The tool generates `data/phase3_evidence_scores.csv` and `research/phase3_evidence_scoring_report.md`. It deliberately gives little credit to cumulative downloads, broad market-level audience totals and unverified marketing claims. Public ads.txt/app-ads.txt and sellers.json checks receive limited credit; no production schain or delivery-quality points are awarded because genuine samples and campaign delivery evidence are absent.
+
+The score measures evidence coverage only. It is not a reach, inventory quality, performance, fraud, or activation score. **All 30 records remain commercially unqualified.** The original source CPM and monthly-user values are not modified. Run locally with `python scripts/score_phase3_evidence.py`; unit tests are in `tests/test_phase3_evidence_scoring.py`.
