@@ -62,10 +62,14 @@ def validate_source_row_links(source, normalized, phase2, audience, tracker, qua
             require(name == src["property_name"], f"{label} row {number}: property mismatch")
             require(kind == src["type"], f"{label} row {number}: inventory type mismatch")
     norm = index_rows(normalized, "source_row_number", "normalized inventory")
-    for number, row in norm.items():
+    type_counts = Counter()
+    for number in sorted(norm, key=int):
+        row = norm[number]
         prefix = "OTT" if row["type"] == "OTT" else "CTV" if row["type"] == "CTV" else "WEB"
-        require(row.get("source_row_id") == "SRC-" + prefix + "-" + str(int(number)).zfill(3),
-                f"normalized inventory row {number}: source_row_id does not match row/type")
+        type_counts[prefix] += 1
+        expected_id = "SRC-" + prefix + "-" + str(type_counts[prefix]).zfill(3)
+        require(row.get("source_row_id") == expected_id,
+                "normalized inventory row " + number + ": expected " + expected_id + ", got " + str(row.get("source_row_id")))
 def main():
     # Parse every data CSV, not only the files used in the checks below.
     data_csv_files = sorted((ROOT / "data").glob("*.csv"))
