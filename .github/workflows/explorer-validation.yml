@@ -1,0 +1,52 @@
+name: Explorer validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "streamlit_app.py"
+      - "scripts/build_explorer_data.py"
+      - "data/source_inventory.csv"
+      - "data/normalized_inventory.csv"
+      - "data/phase2_inventory_review.csv"
+      - "data/phase3_audience_evidence_register.csv"
+      - "data/phase3_final_decision_register.csv"
+      - "tests/test_explorer_data.py"
+      - "requirements.txt"
+      - ".github/workflows/explorer-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "streamlit_app.py"
+      - "scripts/build_explorer_data.py"
+      - "data/source_inventory.csv"
+      - "data/normalized_inventory.csv"
+      - "data/phase2_inventory_review.csv"
+      - "data/phase3_audience_evidence_register.csv"
+      - "data/phase3_final_decision_register.csv"
+      - "tests/test_explorer_data.py"
+      - "requirements.txt"
+      - ".github/workflows/explorer-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-explorer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install app dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build canonical explorer data
+        run: python scripts/build_explorer_data.py
+      - name: Run complete unit suite
+        run: python -m unittest discover -s tests -v
+      - name: Check Streamlit app syntax
+        run: python -m py_compile streamlit_app.py scripts/build_explorer_data.py
