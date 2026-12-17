@@ -74,6 +74,23 @@ example.org, pub-456, UNKNOWN
     def test_confidential_record_with_identity_fields_is_flagged_for_review(self):
         seller = {"seller_type": "INTERMEDIARY", "is_confidential": True, "name": "Visible", "domain": "visible.example"}
         self.assertEqual(audit_ads_txt.assess_seller_record(seller), "confidential_flag_with_public_identity_fields")
+    def test_relationship_and_seller_type_consistency_is_a_review_signal(self):
+        cases = [
+            ("DIRECT", {"seller_type": "PUBLISHER"}, "consistent_direct_publisher"),
+            ("RESELLER", {"seller_type": "INTERMEDIARY"}, "consistent_reseller_intermediary"),
+            ("DIRECT", {"seller_type": "BOTH"}, "consistent_type_both"),
+            ("RESELLER", {"seller_type": "BOTH"}, "consistent_type_both"),
+            ("DIRECT", {"seller_type": "INTERMEDIARY"}, "review_direct_intermediary_combination"),
+            ("RESELLER", {"seller_type": "PUBLISHER"}, "review_reseller_publisher_combination"),
+            ("DIRECT", {"seller_type": "UNKNOWN"}, "not_assessed_unknown_or_invalid_type"),
+            ("INVALID", {"seller_type": "PUBLISHER"}, "not_assessed_unknown_or_invalid_type"),
+        ]
+        for relationship, seller, expected in cases:
+            with self.subTest(relationship=relationship, seller=seller):
+                self.assertEqual(audit_ads_txt.assess_relationship_consistency(relationship, seller), expected)
+
+    def test_relationship_consistency_is_not_assessed_without_unique_seller_record(self):
+        self.assertEqual(audit_ads_txt.assess_relationship_consistency("DIRECT", {}), "not_assessed")
     def test_only_https_urls_are_allowed(self):
         with self.assertRaises(ValueError):
             audit_ads_txt.safe_https_url("http://example.com/ads.txt")
