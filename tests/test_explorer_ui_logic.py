@@ -71,5 +71,35 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
         self.assertFalse(streamlit_app.property_matches(self.record, filters, include_excluded=False))
 
 
+    def test_assignment_evaluation_brief_returns_expected_premium_video_properties(self):
+        frame = pd.read_csv(ROOT / "data" / "explorer_inventory.csv", keep_default_na=False)
+        filters = self.filters(
+            environments=["OTT", "CTV", "App"],
+            geographies=["Top 8 metros"],
+            languages=["Hindi", "English"],
+            gender=["Female"],
+            age=["25-34"],
+            media_types=["Video"],
+            floor_range=(0, 250),
+            premium_video_only=True,
+        )
+        matches = frame[
+            frame.apply(
+                lambda record: streamlit_app.property_matches(record, filters, include_excluded=False),
+                axis=1,
+            )
+        ]
+        self.assertEqual(set(matches["property_id"]), {"JIO", "ZEE5"})
+        self.assertTrue((matches["floor_cpm_inr"].astype(float) < 250).all())
+
+    def test_assignment_brief_keeps_source_cpm_distinct_from_floor_cpm(self):
+        filters = self.filters(environments=["OTT", "CTV"])
+        source_cpm = streamlit_app.active_cpm(self.record, filters["environments"])
+        floor_cpm = streamlit_app.active_floor(self.record, filters["environments"])
+        self.assertEqual(source_cpm, 155)
+        self.assertEqual(floor_cpm, 108)
+        self.assertLessEqual(floor_cpm, source_cpm)
+
+
 if __name__ == "__main__":
     unittest.main()
