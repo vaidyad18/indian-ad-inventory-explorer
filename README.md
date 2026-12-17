@@ -88,3 +88,8 @@ All repository changes for this workstream are made directly on `main`. No featu
 - `data/phase3_quote_intake_template.csv`, `scripts/compare_publisher_quotes.py`, and `research/phase3_quote_comparison_methodology.md`: quote intake and transparent all-in effective CPM comparison for CPM, fixed-package, CPC and CPD offers. Results do not qualify inventory for activation.
 
 - `data/phase3_buyer_evaluation_template.csv`, `scripts/evaluate_publisher_offers.py`, and `research/phase3_buyer_offer_evaluation_methodology.md`: weighted buyer-side offer assessment with explicit hard gates for India rights, delivery reporting, authorized supply path and written commercial terms.
+
+
+## Consolidated buyer dashboard
+
+Run `python scripts/build_phase3_dashboard.py` to generate `research/PHASE3_BUYER_DASHBOARD.md` and `data/phase3_dashboard_summary.json`. The dashboard summarizes the 30-row decision register, P1 outreach tracker, quote intake and buyer evaluation template. It counts only recorded inputs; blank templates are not treated as publisher responses, quotes or passed qualification gates. The Phase 3 GitHub Actions workflow builds the dashboard and uploads it with the validation summary.
