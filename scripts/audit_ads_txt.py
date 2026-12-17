@@ -48,12 +48,16 @@ def parse_ads_txt(text):
 def parse_sellers_json(payload):
     """Index seller objects by seller_id, preserving ambiguous duplicates."""
     data = json.loads(payload)
-    sellers = data.get("sellers", []) if isinstance(data, dict) else []
+    if not isinstance(data, dict) or not isinstance(data.get("sellers"), list):
+        raise ValueError("sellers.json must be a JSON object with a sellers array")
     index = {}
-    for seller in sellers:
-        if not isinstance(seller, dict) or not seller.get("seller_id"):
+    for seller in data["sellers"]:
+        if not isinstance(seller, dict):
             continue
-        index.setdefault(str(seller["seller_id"]), []).append(seller)
+        seller_id = seller.get("seller_id")
+        if not isinstance(seller_id, str) or not seller_id.strip():
+            continue
+        index.setdefault(seller_id.strip(), []).append(seller)
     return index
 
 def safe_https_url(url):
@@ -139,8 +143,8 @@ def main():
                     }
                 except Exception as exc:
                     seller_cache[system] = {
-                        "status": "fetch_error", "index": {},
-                        "url": seller_url, "snapshot": "",
+                        "status": "invalid_sellers_json" if isinstance(exc, ValueError) and "sellers.json must be" in str(exc) else "fetch_error",
+                        "index": {}, "url": seller_url, "snapshot": "",
                         "error": f"{type(exc).__name__}: {exc}",
                     }
                 time.sleep(0.05)
