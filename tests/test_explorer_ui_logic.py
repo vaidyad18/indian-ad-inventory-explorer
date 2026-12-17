@@ -11,6 +11,7 @@ import streamlit_app
 
 
 class ExplorerReachReconciliationTests(unittest.TestCase):
+    """Regression coverage for UI counts and the assignment's CPM filter."""
     @classmethod
     def setUpClass(cls):
         build_explorer_data.main()
