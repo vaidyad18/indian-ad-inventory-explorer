@@ -12,6 +12,7 @@ The repository grew as a research workspace before the actual planner app was cr
 |---|---|
 | streamlit_app.py | The planner interface: filters, result sorting, property detail, reach, shortlist and CSV export. |
 | requirements.txt | Streamlit and pandas runtime packages. |
+| run_windows.bat / run_unix.sh | Create a local virtual environment, install dependencies, build the dataset and launch the app in one step. |
 | data/source_inventory.csv | Original 30-row assignment input. |
 | data/normalized_inventory.csv | Normalized source-row ledger used by the explorer data builder. |
 | data/phase2_inventory_review.csv | Property-level evidence notes used to label inventory and audience confidence. |
