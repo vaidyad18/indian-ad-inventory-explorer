@@ -33,9 +33,12 @@ def score_row(row):
     invalid = []
     for dimension, field in SCORE_FIELDS.items():
         raw = (row.get(field) or "").strip()
+        evidence_field = field.replace("_score_0_5", "_evidence")
         if not raw:
             missing.append(field)
             continue
+        if not (row.get(evidence_field) or "").strip():
+            missing.append(evidence_field)
         try:
             value = float(raw)
         except ValueError:
