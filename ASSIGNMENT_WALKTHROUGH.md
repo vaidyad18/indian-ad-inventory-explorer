@@ -44,7 +44,7 @@ The **Load evaluation brief** preset selects:
 - Premium-video candidate properties
 - Source CPM below ₹250
 
-The app displays both the source CPM and the estimated floor CPM. The scenario's ₹250 ceiling applies to the source CPM; the estimated floor is a separate negotiation-planning field.
+The app displays both the source CPM and the estimated floor CPM. The scenario's ₹250 ceiling is applied to the estimated floor CPM. Original source CPM remains visible for comparison.
 
 The results include the actual match count, average source CPM, average estimated floor CPM, modeled filtered reach, numeric sorting, property detail, metro estimates, CSV export and shortlist controls.
 
