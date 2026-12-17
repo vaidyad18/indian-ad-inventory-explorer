@@ -31,14 +31,18 @@ def evaluate(row):
     if missing:
         out["validation_note"] = "Missing required inputs: " + ", ".join(missing)
         return out
+    if (row.get("currency") or "").strip().upper() != "INR":
+        out["status"] = "currency_conversion_required"
+        out["validation_note"] = "Only INR scenarios are calculated; convert using an explicit dated FX rate first."
+        return out
     impressions = dec(row, "monthly_eligible_ad_impressions")
     fill = dec(row, "fill_rate_percent")
     cpm = dec(row, "net_cpm")
     for key, value in (("monthly_eligible_ad_impressions", impressions), ("fill_rate_percent", fill), ("net_cpm", cpm)):
         if not value.is_finite():
             raise ValueError(f"{row.get('property')}: {key} must be a finite number")
-    if impressions < 0 or cpm < 0:
-        raise ValueError(f"{row.get('property')}: impressions and net CPM must be non-negative")
+    if impressions <= 0 or cpm <= 0:
+        raise ValueError(f"{row.get('property')}: impressions and net CPM must be positive")
     if fill < 0 or fill > 100:
         raise ValueError(f"{row.get('property')}: fill_rate_percent must be between 0 and 100")
     monthly = impressions * fill / Decimal("100") * cpm / Decimal("1000")
