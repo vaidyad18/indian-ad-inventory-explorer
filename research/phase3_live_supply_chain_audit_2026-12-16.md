@@ -64,3 +64,8 @@ The original downloaded GitHub Actions artifact contains the full 11,165-row `se
 ## Later app-ads audit addendum (17 December 2026)
 
 The Android mobile app-ads audit is separate from the website ads.txt results above. It fetched two of three endpoints: JioHotstar (1,077 declarations) and Aaj Tak (662 declarations). ZEE5 returned HTTP 403, so the file could not be retrieved; this is not evidence that ZEE5 lacks app-ads.txt. The seller reconciliation aggregate is diagnostic and must not be attributed to an individual app. No CTV bundle-specific app-ads audit or production schain validation has been completed. The repository's app-ads procedure, endpoint results and seller declarations contain the structured evidence.
+
+
+## Seller-object quality interpretation
+
+The current audit tooling now reports seller-object quality separately from seller-ID matching. A unique seller-ID match is still recorded as `matched`, while `seller_record_quality` classifies the returned object as `complete_nonconfidential_record`, `confidential_identity_fields_withheld`, `confidential_flag_with_public_identity_fields`, `incomplete_nonconfidential_record`, or `invalid_or_missing_*`. A confidential seller with withheld name/domain is not treated as an unmatched or invalid seller solely because those identity fields are blank. An invalid or incomplete public record is a data-quality follow-up, not proof of unauthorized supply. Summary JSON includes `seller_record_quality_counts`.
