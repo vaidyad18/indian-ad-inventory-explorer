@@ -60,6 +60,7 @@ The repository also preserves the research needed to explain property identity, 
 - [P1 response tracker](data/phase3_p1_publisher_response_tracker.csv)
 - [OTT/CTV app identity review](research/phase3_ott_ctv_app_identity_review_2026-12-16.md)
 - [OTT/CTV audience and rate benchmarks](research/phase3_ott_ctv_audience_and_rate_benchmarks_2026-12-17.md)
+- [Public-only commercial and production schain evidence check](research/phase3_public_only_commercial_evidence_check_2026-12-17.md)
 - [Supply-chain audit procedure](research/phase3_app_ads_audit_procedure.md)
 - [Repository file guide](REPO_FILE_GUIDE.md)
 
