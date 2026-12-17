@@ -84,3 +84,5 @@ All repository changes for this workstream are made directly on `main`. No featu
 - `scripts/score_phase3_evidence.py`: deterministic evidence-completeness scoring for the 30 inventory rows; generates `data/phase3_evidence_scores.csv` and `research/phase3_evidence_scoring_report.md`. Scores do not confer commercial qualification.
 
 - `data/phase3_buyer_priority_shortlist.csv` and `research/phase3_buyer_priority_shortlist.md`: buyer-facing P1 shortlist with environment-specific gates, pricing context and no-activation guardrails.
+
+- `data/phase3_quote_intake_template.csv`, `scripts/compare_publisher_quotes.py`, and `research/phase3_quote_comparison_methodology.md`: quote intake and transparent all-in effective CPM comparison for CPM, fixed-package, CPC and CPD offers. Results do not qualify inventory for activation.
