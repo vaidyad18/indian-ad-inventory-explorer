@@ -63,7 +63,7 @@ A record cannot be marked **commercially validated** until identity, India audie
 
 ## Initial work queue
 
-See [`phase3_evidence_tracker.csv`](phase3_evidence_tracker.csv). It carries all 30 Phase 2 rows forward. Web ads.txt URLs are candidate endpoints only and remain unchecked; app-ads.txt endpoints are intentionally blank until the exact app listing and developer domain are established.
+See [`phase3_evidence_tracker.csv`](data/phase3_evidence_tracker.csv). It carries all 30 Phase 2 rows forward. Web ads.txt URLs are candidate endpoints only and remain unchecked; app-ads.txt endpoints are intentionally blank until the exact app listing and developer domain are established.
 
 ## Standards and references
 
