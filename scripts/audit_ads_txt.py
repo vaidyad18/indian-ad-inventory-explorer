@@ -145,7 +145,7 @@ def assess_endpoint_domain(requested_url, final_url):
 
 def assess_seller_domain(seller):
     """Validate sellers.json domain syntax without equating it to the ad-system domain."""
-    if not isinstance(seller, dict) or not seller:
+    if not isinstance(seller, dict):
         return "not_assessed"
     value = seller.get("domain")
     if not value:
