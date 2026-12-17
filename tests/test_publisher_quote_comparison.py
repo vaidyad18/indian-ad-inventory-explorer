@@ -58,6 +58,21 @@ class PublisherQuoteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive impression basis"):
             evaluate_quote(row)
 
+    def test_viewability_above_100_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "viewability_percent must be between 0 and 100"):
+            evaluate_quote(self.base(viewability_percent="101"))
+
+    def test_negative_vtr_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "vtr_percent must be between 0 and 100"):
+            evaluate_quote(self.base(vtr_percent="-1"))
+
+    def test_cpc_clicks_cannot_exceed_impressions(self):
+        with self.assertRaisesRegex(ValueError, "forecast_clicks cannot exceed the impression basis"):
+            evaluate_quote(self.base(quote_type="CPC", forecast_clicks="100001"))
+
+    def test_cpc_zero_clicks_is_not_calculated(self):
+        with self.assertRaisesRegex(ValueError, "positive forecast_clicks"):
+            evaluate_quote(self.base(quote_type="CPC", forecast_clicks="0"))
     def test_cpd_requires_days_and_guaranteed_impressions(self):
         result = evaluate_quote(self.base(quote_type="CPD", quoted_rate="10000", days_included="5"))
         self.assertEqual(result["media_cost"], "50000.00")
