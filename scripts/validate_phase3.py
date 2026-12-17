@@ -115,8 +115,11 @@ def main():
     require([r["source_property_name"] for r in phase2] == src_names, "Phase 2 baseline names/order differ from source inventory")
     for i, (src, baseline) in enumerate(zip(source, phase2), start=1):
         require(src["property_name"] == baseline["source_property_name"], f"row {i}: source property changed")
-        require(int(src["cpm_inr"]) == int(baseline["source_cpm_inr"]), f"row {i}: source CPM changed")
-        require(int(src["monthly_users"].replace(",", "")) == int(baseline["source_monthly_users"]), f"row {i}: source monthly-user value changed")
+        source_cpm = int(src["cpm_inr"])
+        source_users = int(src["monthly_users"].replace(",", ""))
+        require(source_cpm > 0 and source_users > 0, f"row {i}: source CPM and monthly-user values must be positive")
+        require(source_cpm == int(baseline["source_cpm_inr"]), f"row {i}: source CPM changed")
+        require(source_users == int(baseline["source_monthly_users"]), f"row {i}: source monthly-user value changed")
     reg_names = [r["property"] for r in register]
     require(src_names == reg_names, "final decision register order/names differ from source inventory")
     require(len({r["source_row_number"] for r in register}) == 30, "duplicate/missing source row numbers")
