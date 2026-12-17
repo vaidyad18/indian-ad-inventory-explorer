@@ -13,6 +13,10 @@ Phase 3 has completed the public-evidence review, property triage, publisher out
 
 The original 30 source CPM and monthly-user values have been preserved. They are not validated market prices or comparable audience measures merely because they appear in the source inventory.
 
+## Consolidated buyer dashboard
+
+A reproducible dashboard is generated from the current decision register, P1 response tracker, rate-card comparison template and buyer-evaluation template. It reports recorded outreach, quote and evaluation inputs without treating blank fields as evidence. Run `python scripts/build_phase3_dashboard.py`; outputs are `research/PHASE3_BUYER_DASHBOARD.md` and `data/phase3_dashboard_summary.json`. The GitHub Actions validation workflow also builds and uploads these outputs.
+
 ## Final disposition
 
 | Priority / disposition | Rows | Interpretation |
