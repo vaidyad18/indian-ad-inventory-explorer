@@ -37,6 +37,27 @@ class QuoteNormalizationTests(unittest.TestCase):
         self.assertEqual(result["comparable_value"], "80.00")
         self.assertEqual(result["comparable_metric"], "quoted cost per 1,000 completed views")
 
+    def test_non_finite_quote_rate_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "quoted_rate must be finite"):
+            quotes.calculate(self.base("CPM", "NaN"))
+
+    def test_negative_quote_rate_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "quoted_rate cannot be negative"):
+            quotes.calculate(self.base("CPM", "-1"))
+
+    def test_non_inr_quote_requires_conversion(self):
+        row = self.base("CPM", "100")
+        row["currency"] = "USD"
+        result = quotes.calculate(row)
+        self.assertEqual(result["status"], "currency_conversion_required")
+
+    def test_cpc_ctr_above_100_percent_is_not_normalized(self):
+        result = quotes.calculate(self.base("CPC", "2", ctr_percent="101"))
+        self.assertEqual(result["status"], "insufficient_data")
+
+    def test_tax_above_100_percent_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "tax_rate_percent must be between 0 and 100"):
+            quotes.calculate(self.base("CPM", "100", tax_rate_percent="101"))
     def test_cpd_without_guarantee_is_not_normalized(self):
         result = quotes.calculate(self.base("CPD", 50000))
         self.assertEqual(result["status"], "insufficient_data")
