@@ -91,4 +91,4 @@ GitHub Actions includes:
 - `scripts/`, `tests/`: audit tools, commercial calculators and regression tests.
 - `research/`: supporting evidence, methodology, outreach drafts and final report.
 
-See [Repository file guide](REPO_FILE_GUIDE.md) for a file-by-file explanation. Research records, audit outputs and blank intake templates are retained because they support traceability; they are not all runtime dependencies of the app.
+See [Assignment walkthrough](ASSIGNMENT_WALKTHROUGH.md) for the 30-to-26 data decisions, reach/filter explanation and top-five buyer ranking. See [Repository file guide](REPO_FILE_GUIDE.md) for a file-by-file explanation. Research records, audit outputs and blank intake templates are retained because they support traceability; they are not all runtime dependencies of the app.
