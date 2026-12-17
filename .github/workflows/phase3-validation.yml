@@ -37,6 +37,9 @@ jobs:
       - name: Run Phase 3 structural validation
         run: python scripts/validate_phase3.py
 
+      - name: Build consolidated buyer dashboard
+        run: python scripts/build_phase3_dashboard.py
+
       - name: Run calculator unit tests
         run: python -m unittest discover -s tests -v
 
@@ -45,5 +48,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phase3-validation-summary
-          path: data/phase3_validation_summary.json
+          path: |
+            data/phase3_validation_summary.json
+            data/phase3_dashboard_summary.json
+            research/PHASE3_BUYER_DASHBOARD.md
           if-no-files-found: warn
