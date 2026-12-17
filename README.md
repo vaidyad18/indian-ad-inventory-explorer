@@ -64,9 +64,9 @@ python scripts/audit_ads_txt.py
 python -m unittest discover -s tests
 ```
 
-The quote normalization script reads `data/phase3_rate_card_comparison_template.csv` and writes `data/phase3_rate_card_comparison_results.csv`.
+The legacy quote normalization script reads `data/phase3_rate_card_comparison_template.csv` and writes `data/phase3_rate_card_comparison_results.csv`. The current all-in comparison workflow uses `scripts/compare_publisher_quotes.py` with `data/phase3_quote_intake_template.csv`.
 
-The inventory valuation script reads `data/phase3_inventory_valuation_template.csv` and writes `data/phase3_inventory_valuation_results.csv`.
+The inventory valuation script reads `data/phase3_inventory_valuation_template.csv` and writes `data/phase3_inventory_valuation_results.csv`. It calculates INR scenarios only and requires positive eligible impressions and net CPM.
 
 The validator parses every top-level data CSV and checks source-row joins across normalized inventory, Phase 2, the audience register, Phase 3 evidence tracker, qualification matrix and final decision register. It validates source IDs, source values, P1 shortlist/evaluation alignment, P1 contact-route presence, priority counts, no-outreach state and template row counts. The qualification matrix and P1 artifacts may use the documented provisional canonical property label. It writes `data/phase3_validation_summary.json`.
 
@@ -85,7 +85,7 @@ The ads.txt audit fetches only HTTPS endpoints already listed in the Phase 3 evi
 
 All repository changes for this workstream are made directly on `main`. No feature branches or pull requests are used.
 
-- `scripts/score_phase3_evidence.py`: deterministic evidence-completeness scoring for the 30 inventory rows; generates `data/phase3_evidence_scores.csv` and `research/phase3_evidence_scoring_report.md`. Scores do not confer commercial qualification.
+- `scripts/score_phase3_evidence.py`: deterministic evidence-completeness scoring for the 30 inventory rows. Audience points are joined by source row to `data/phase3_audience_evidence_register.csv` and assigned from its controlled evidence-status field, not keyword matches in free-text notes. Generates `data/phase3_evidence_scores.csv` and `research/phase3_evidence_scoring_report.md`. Scores do not confer commercial qualification.
 
 - `data/phase3_buyer_priority_shortlist.csv` and `research/phase3_buyer_priority_shortlist.md`: buyer-facing P1 shortlist with environment-specific gates, pricing context and no-activation guardrails.
 
