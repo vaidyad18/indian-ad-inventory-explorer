@@ -166,26 +166,30 @@ def extract_owner_manager_domains(metadata):
                 managers.append({"domain": host, "country": country})
     return sorted(set(owners)), managers
 
-def assess_owner_manager_alignment(seller, metadata):
-    """Check exact domain references as a neutral linkage signal, not an authorization verdict."""
+def assess_owner_manager_alignment(seller, metadata, country="IN"):
+    """Compare seller domain with explicit owner and applicable manager domains; review signal only."""
     if not isinstance(seller, dict):
         return "not_assessed"
     seller_domain = normalize_domain_host(seller.get("domain"))
     if not seller_domain:
         return "seller_domain_unavailable_or_invalid"
     owners, managers = extract_owner_manager_domains(metadata)
-    manager_domains = {row["domain"] for row in managers}
-    owner_match = seller_domain in set(owners)
-    manager_match = seller_domain in manager_domains
-    if owner_match and manager_match:
+    manager_matches = [row for row in managers if row["domain"] == seller_domain and row["country"] in {"", country}]
+    owner_match = bool(owners and seller_domain == owners[0])
+    country_manager_match = any(row["country"] == country for row in manager_matches)
+    global_manager_match = any(not row["country"] for row in manager_matches)
+    if owner_match and manager_matches:
         return "matches_owner_and_manager_domain"
     if owner_match:
         return "matches_owner_domain"
-    if manager_match:
-        return "matches_manager_domain"
+    if country_manager_match:
+        return "matches_manager_domain_country_specific"
+    if global_manager_match:
+        return "matches_manager_domain_global"
     if not owners and not managers:
         return "owner_manager_metadata_not_present"
-    return "not_listed_in_owner_or_manager_metadata"
+    return "not_listed_in_owner_or_applicable_manager_metadata"
+
 def annotate_duplicate_declarations(entries):
     """Mark exact repeated seller declarations without collapsing source lines."""
     keys = [(
