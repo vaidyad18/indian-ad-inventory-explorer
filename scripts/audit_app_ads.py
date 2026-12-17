@@ -105,23 +105,46 @@ def safe_https_url(url):
 
 
 def parse_app_ads_txt(text):
+    """Parse seller records, enforcing the three required and one optional fields."""
+    entries = []
+    for line_number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.split("#", 1)[0].strip()
+        if not line or "=" in line and "," not in line:
+            continue
+        parts = [part.strip() for part in line.split(",")]
+        if len(parts) not in {3, 4}:
+            continue
+        system, seller_id, relationship = parts[:3]
+        if (not normalize_domain_host(system) or not seller_id
+                or any(ch.isspace() for ch in seller_id)
+                or relationship.upper() not in {"DIRECT", "RESELLER"}):
+            continue
+        entries.append({
+            "line_number": line_number,
+            "ad_system_domain": normalize_domain_host(system),
+            "seller_id": seller_id,
+            "relationship": relationship.upper(),
+            "certification_authority_id": parts[3] if len(parts) == 4 else "",
+        })
+    return entries
+
+
+def parse_metadata_directives(text):
+    """Capture recognized ads.txt variables without treating them as seller rows."""
+    recognized = {"CONTACT", "SUBDOMAIN", "INVENTORYPARTNERDOMAIN", "OWNERDOMAIN", "MANAGERDOMAIN"}
     rows = []
     for line_number, raw in enumerate(text.splitlines(), start=1):
         line = raw.split("#", 1)[0].strip()
-        if not line:
+        if not line or "," in line or "=" not in line:
             continue
-        parts = [part.strip() for part in line.split(",")]
-        if len(parts) < 3:
-            continue
-        system, seller_id, relationship = parts[:3]
-        if not system or not seller_id or relationship.upper() not in {"DIRECT", "RESELLER"}:
+        name, value = (part.strip() for part in line.split("=", 1))
+        if not name or not value:
             continue
         rows.append({
             "line_number": line_number,
-            "ad_system_domain": system.lower().rstrip("."),
-            "seller_id": seller_id,
-            "relationship": relationship.upper(),
-            "certification_authority_id": parts[3] if len(parts) > 3 else "",
+            "directive": name.upper(),
+            "value": value,
+            "recognized": name.upper() in recognized,
         })
     return rows
 
