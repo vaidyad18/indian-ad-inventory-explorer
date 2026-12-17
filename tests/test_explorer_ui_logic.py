@@ -11,6 +11,7 @@ import streamlit_app
 
 
 class ExplorerReachReconciliationTests(unittest.TestCase):
+    """Acceptance checks for filter logic and reach/count consistency."""
     @classmethod
     def setUpClass(cls):
         build_explorer_data.main()
