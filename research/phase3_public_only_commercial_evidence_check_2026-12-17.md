@@ -69,3 +69,38 @@ Therefore:
 ## Conclusion
 
 The public-only check adds one current official numeric self-serve offer (JioHotstar), confirms ZEE5's pricing models and identifies official buying routes for several web publishers. It does **not** uncover current publisher-issued negotiated quotes, property-level guaranteed India impressions, or genuine production schain samples. Those gaps are intentionally left open. No outreach was performed and no commercial or supply-path pass is awarded.
+
+
+## Public-source factual validation addendum (17 December 2026)
+
+This addendum records additional first-party evidence located after the initial public-only check. It does not change commercial qualification or claim direct publisher confirmation.
+
+### JioHotstar: first-party audience and targeting evidence
+
+- Reliance Industries' FY 2025-26 Media & Entertainment report states that JioHotstar averaged **451 million monthly active users** during FY 2025-26. This is a platform-level annual average and must not be confused with a current daily audience, India-only ad-addressable users, OTT-only users, or CTV-only users. The app's supplied source input of 35 crore (350 million) is therefore not the same figure; preserve the original input and expose the difference as a source reconciliation item rather than silently overwriting it.
+- JioStar's 21 July 2025 CTV playbook release, developed with Ipsos and based on platform analytics plus a June 2025 national study, reports for JioHotstar CTV: 3.1x co-viewing, 90% high/medium affluence, 81% NCCS AB, 61% Top 8 metro concentration, Hindi reach 74%, English reach 53%, and 40% of total watch time from CTV. These are publisher-reported study metrics with a dated scope; they are useful validation anchors, not universal audience splits or additive user counts.
+- JioHotstar's current Ads Manager FAQ confirms campaign targeting dimensions including language, platform, age, gender, state/city geography, interests, device price, subscription level and socio-economic status. It also states that the platform estimates reach and impressions, but delivery commitment is on impressions rather than reach. This distinction supports keeping modeled reach separate from committed impressions.
+- The official JioHotstar targeting page lists language, geography, gender, age and platform options, including Android TV/Firestick, Android and iOS.
+
+### ZEE5: first-party targeting and buying evidence
+
+- ZEE5 Ads Manager's official targeting documentation confirms first-party age and gender targeting, India city/state geography, interests, language, desktop/mobile/tablet/CTV platforms, OS/device targeting, carrier, time/date, network and frequency capping.
+- ZEE5's official pricing documentation confirms video CPM/CPCV and display CPM/CPC models. It says pricing varies with targeting depth, but does not publish a numeric current rate in the reviewed documentation.
+- These sources validate that the explorer's targeting dimensions are commercially meaningful options on ZEE5. They do not validate the explorer's estimated demographic percentages, property MAU, metro weights or CPM floor.
+
+### Evidence sources
+
+1. Reliance Industries FY 2025-26 Media & Entertainment report: https://www.ril.com/ar2025-26/media-and-entertainment.html
+2. JioStar, “Launches Connected TV Playbook to Decode India’s Premium Living Room Audiences”, 21 July 2025: https://www.jiostar.com/news/jiostar-launches-connected-tv-playbook-to-decode-indias-premium-living-room-audiences/
+3. JioHotstar Ads Manager FAQ: https://ads.hotstar.com/frequently-asked-questions/
+4. JioHotstar targeting: https://ads.hotstar.com/targeting/
+5. ZEE5 Ads Manager targeting features: https://adsmanagerhelp.zee5.com/portal/en/kb/articles/what-are-the-targeting-features-available
+6. ZEE5 Ads Manager pricing models: https://adsmanagerhelp.zee5.com/portal/en/kb/articles/what-are-the-pricing-models-available
+
+### Updated interpretation and open gaps
+
+- **JioHotstar overall scale:** a first-party FY 2025-26 average MAU figure is now available (451m). It is not directly comparable to the assignment's supplied 350m input without matching measurement period, geography, platform scope and definition. The source input remains preserved pending reconciliation.
+- **JioHotstar CTV:** there is now dated publisher/Ipsos study evidence for audience composition and metro/language signals. Do not transplant those CTV-specific figures to OTT/mobile or treat them as all-platform demographic splits.
+- **ZEE5:** first-party documentation validates available targeting controls and pricing models, not numeric audience composition or a current rate card.
+- **Other P1 properties:** no new first-party numerical audience or current rate evidence is asserted by this addendum. Existing public-only findings remain as recorded above.
+- **No publisher, agency, SSP or exchange was contacted.** Current negotiated quotes, property-level guaranteed India impressions and provenance-verifiable production schain samples remain unverified. No property is commercially qualified for activation.
