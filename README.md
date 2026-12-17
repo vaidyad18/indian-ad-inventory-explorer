@@ -102,3 +102,6 @@ Run `python scripts/build_phase3_dashboard.py` to generate `research/PHASE3_BUYE
 ## Audience evidence register
 
 `data/phase3_audience_evidence_register.csv` classifies the audience evidence for all 30 source rows, preserving the original supplied monthly-user values and recording metric type, period, geography, environment, measurement source, verification status and permitted use. It distinguishes property-level Comscore disclosures from publisher portfolio metrics, downloads, market-level audience context and unverified source claims. See [audience evidence methodology](research/phase3_audience_evidence_register_methodology.md).
+
+
+The audit now records whether ads.txt/app-ads.txt and sellers.json requests remain on the requested hostname or redirect to a different host. Cross-host redirects are flagged for review, not automatically rejected. It separately validates the syntax of each matched sellers.json `domain` field. **The seller's `domain` is not expected to equal the ad-system hostname**: the ad-system hostname identifies the sellers.json endpoint, while the seller `domain` identifies the seller entity. These fields are deliberately not compared as if they represented the same party. Results are exposed through `endpoint_domain_status`, `sellers_json_endpoint_domain_status` and `seller_domain_format_status`, with summary counts.
