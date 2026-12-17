@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,9 @@ example.org, pub-456, UNKNOWN
         payload = '{"sellers":[{"seller_id":"abc","name":"One"},{"seller_id":"abc","name":"Two"}]}'
         self.assertEqual(len(audit_ads_txt.parse_sellers_json(payload)["abc"]), 2)
 
+    def test_invalid_sellers_json_is_rejected(self):
+        with self.assertRaises(json.JSONDecodeError):
+            audit_ads_txt.parse_sellers_json("{not-json")
     def test_sellers_json_requires_sellers_array(self):
         for payload in ("{}", '{"sellers": {}}', '{"sellers": null}', "[]"):
             with self.subTest(payload=payload):
