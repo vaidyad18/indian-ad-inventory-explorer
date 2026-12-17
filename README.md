@@ -54,7 +54,11 @@ Run from the repository root with Python 3:
 ```bash
 python scripts/audit_source_data.py
 python scripts/normalize_publisher_quotes.py
+python scripts/compare_publisher_quotes.py
 python scripts/calculate_inventory_valuation.py
+python scripts/evaluate_publisher_offers.py
+python scripts/score_phase3_evidence.py
+python scripts/build_phase3_dashboard.py
 python scripts/validate_phase3.py
 python scripts/audit_ads_txt.py
 python -m unittest discover -s tests
@@ -64,7 +68,7 @@ The quote normalization script reads `data/phase3_rate_card_comparison_template.
 
 The inventory valuation script reads `data/phase3_inventory_valuation_template.csv` and writes `data/phase3_inventory_valuation_results.csv`.
 
-The validator checks 30-row source/baseline alignment, unchanged supplied CPM and monthly-user values, decision-register coverage, priority counts, P1 contact/tracker alignment and template row counts. It writes `data/phase3_validation_summary.json`.
+The validator parses every top-level data CSV and checks source-row joins across normalized inventory, Phase 2, the audience register, Phase 3 evidence tracker, qualification matrix and final decision register. It validates source IDs, source values, P1 shortlist/evaluation alignment, P1 contact-route presence, priority counts, no-outreach state and template row counts. The qualification matrix and P1 artifacts may use the documented provisional canonical property label. It writes `data/phase3_validation_summary.json`.
 
 The ads.txt audit fetches only HTTPS endpoints already listed in the Phase 3 evidence tracker, stores point-in-time snapshots under `data/supply_chain_audit/snapshots/`, parses DIRECT/RESELLER declarations and reconciles seller IDs to each ad system's sellers.json. It writes endpoint and seller-level CSVs plus a JSON summary. It does not verify actual bid-request schain, India eligibility, traffic quality or commercial rights; app-ads checks remain blocked until the exact developer domain is confirmed.\n\nThe app-ads audit fetches only explicitly mapped HTTPS app endpoints in `data/supply_chain_audit/app_ads_endpoints.csv`; see [app-ads audit procedure](research/phase3_app_ads_audit_procedure.md). Run `python scripts/audit_app_ads.py` to save snapshots and parse DIRECT/RESELLER lines. This is separate from the website ads.txt audit and does not prove CTV bundle mapping, India eligibility or transaction routing.\n\nThe [OTT/CTV app identity review](research/phase3_ott_ctv_app_identity_review_2026-12-16.md) records verified Android package IDs, Google Play developer domains, limited app-ads endpoint observations, and clearly separates them from unresolved TV-platform bundle IDs.\n\nThe [schain sample request email](research/phase3_schain_sample_request_email.md) is a draft only; no outreach has been sent. Track requests in `data/phase3_schain_sample_request_tracker.csv`. The schain audit compares genuine OpenRTB bid-request samples supplied by the DSP/SSP with ads.txt or app-ads.txt declarations. For Android app samples, include exact `environment` and `app_identifier` fields and pass `data/supply_chain_audit/app_ads_seller_declarations.csv` as the declaration file; this prevents app and CTV scopes from being mixed. See [the intake template](data/supply_chain_audit/schain_sample_intake_template.jsonl), [validation protocol](research/phase3_schain_validation_protocol.md) and run `python scripts/audit_schain.py --samples data/supply_chain_audit/schain_samples.jsonl --declarations /path/to/seller_reconciliation_results.csv`. The full seller-level CSV is available in the downloaded supply-chain audit artifact. The audit preserves source SSP in its result rows. After running the audit, generate a buyer-facing Markdown summary with `python scripts/report_schain_audit.py`; use `--input` and `--output` to override paths. Do not use the placeholder sample as evidence.
 
@@ -92,7 +96,7 @@ All repository changes for this workstream are made directly on `main`. No featu
 
 ## Consolidated buyer dashboard
 
-Run `python scripts/build_phase3_dashboard.py` to generate `research/PHASE3_BUYER_DASHBOARD.md` and `data/phase3_dashboard_summary.json`. The dashboard summarizes the 30-row decision register, P1 outreach tracker, quote intake and buyer evaluation template. It counts only recorded inputs; blank templates are not treated as publisher responses, quotes or passed qualification gates. The Phase 3 GitHub Actions workflow builds the dashboard and uploads it with the validation summary.
+Run `python scripts/build_phase3_dashboard.py` to generate `research/PHASE3_BUYER_DASHBOARD.md` and `data/phase3_dashboard_summary.json`. The dashboard summarizes the 30-row decision register, P1 outreach tracker, quote intake and buyer evaluation template. It counts only recorded inputs; blank templates are not treated as publisher responses, quotes or passed qualification gates. The Phase 3 GitHub Actions workflow runs structural validation, dashboard generation, evidence scoring, all quote/buyer/valuation calculator CLIs and the complete unit test suite. It uploads generated scorecards, calculator outputs, dashboard files and the validation summary as a workflow artifact.
 
 
 ## Audience evidence register
