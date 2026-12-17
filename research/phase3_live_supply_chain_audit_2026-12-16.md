@@ -69,3 +69,8 @@ The Android mobile app-ads audit is separate from the website ads.txt results ab
 ## Seller-object quality interpretation
 
 The current audit tooling now reports seller-object quality separately from seller-ID matching. A unique seller-ID match is still recorded as `matched`, while `seller_record_quality` classifies the returned object as `complete_nonconfidential_record`, `confidential_identity_fields_withheld`, `confidential_flag_with_public_identity_fields`, `incomplete_nonconfidential_record`, or `invalid_or_missing_*`. A confidential seller with withheld name/domain is not treated as an unmatched or invalid seller solely because those identity fields are blank. An invalid or incomplete public record is a data-quality follow-up, not proof of unauthorized supply. Summary JSON includes `seller_record_quality_counts`.
+
+
+## ads.txt relationship versus sellers.json seller type
+
+The audit now adds `relationship_consistency_status` for uniquely matched seller records. `DIRECT` paired with `PUBLISHER`, and `RESELLER` paired with `INTERMEDIARY`, are labelled consistent type combinations; `BOTH` is compatible with either declaration. `DIRECT` plus `INTERMEDIARY` and `RESELLER` plus `PUBLISHER` are flagged for review. Missing/invalid types and non-unique or unavailable seller records are not assessed. This is a screening heuristic, not a standards violation finding: ads.txt relationship describes the publisher's relationship with an account, while sellers.json seller_type describes the seller entity. A flagged combination requires context from the publisher/SSP and must not be treated as proof of unauthorized supply. Summary JSON includes `relationship_consistency_counts`.
