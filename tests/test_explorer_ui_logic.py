@@ -47,7 +47,7 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
                 expected = streamlit_app.reach_estimates(self.record, filters)["current_filtered"]
                 for dimension in ("gender", "age", "income"):
                     counts = streamlit_app.segment_user_counts(self.record, filters, dimension)
-                    self.assertLessEqual(abs(sum(counts.values()) - expected), 2)
+                    self.assertEqual(sum(counts.values()), expected)
 
     def test_floor_cpm_range_is_the_active_price_filter(self):
         floor = streamlit_app.active_floor(self.record, ["OTT"])
