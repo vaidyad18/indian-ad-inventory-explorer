@@ -96,6 +96,7 @@ def main():
     tracker = read_csv(ROOT / "data/phase3_p1_publisher_response_tracker.csv")
     rate_template = read_csv(ROOT / "data/phase3_rate_card_comparison_template.csv")
     valuation_template = read_csv(ROOT / "data/phase3_inventory_valuation_template.csv")
+    web_traffic = read_csv(ROOT / "data/phase3_web_traffic_benchmarks.csv")
 
     require(len(source) == 30, f"expected 30 source rows, got {len(source)}")
     require(len(normalized) == 30, f"expected 30 normalized rows, got {len(normalized)}")
@@ -106,6 +107,26 @@ def main():
     require(len(register) == 30, f"expected 30 final decision rows, got {len(register)}")
     require(len(rate_template) == 10, f"expected 10 rate-card input rows, got {len(rate_template)}")
     require(len(valuation_template) == 30, f"expected 30 valuation scenarios, got {len(valuation_template)}")
+    require(len(web_traffic) == 6, f"expected 6 web traffic benchmark rows, got {len(web_traffic)}")
+    expected_web_ids = ["21", "23", "26", "28", "29", "30"]
+    require([row["source_row_number"] for row in web_traffic] == expected_web_ids,
+            "web traffic benchmarks must map to the six P1 web source rows in source order")
+    for row in web_traffic:
+        require(row["metric"] == "estimated visits" and row["period"] == "Nov 2026",
+                "web traffic benchmark must remain labelled as November 2026 estimated visits")
+        visits = float(row["all_country_visits_m"])
+        share = float(row["india_share_pct"])
+        india_visits = float(row["india_visits_estimate_m"])
+        desktop = float(row["desktop_share_pct"])
+        mobile = float(row["mobile_share_pct"])
+        require(visits > 0 and 0 <= share <= 100 and india_visits >= 0,
+                "web traffic benchmark contains invalid visit/share values")
+        require(abs(india_visits - visits * share / 100) <= 0.02,
+                "India visits estimate does not reconcile to all-country visits and India share")
+        require(abs(desktop + mobile - 100) <= 0.02,
+                "desktop and mobile shares must sum to 100%")
+        require(row["source_url"].startswith("https://"),
+                "web traffic benchmark source URL must use HTTPS")
     require(len(contacts) == 11, f"expected 11 P1 contact scopes, got {len(contacts)}")
     require(len(tracker) == 11, f"expected 11 P1 response rows, got {len(tracker)}")
 
@@ -186,6 +207,7 @@ def main():
         "p1_response_tracker_rows": len(tracker),
         "rate_card_template_rows": len(rate_template),
         "valuation_scenario_rows": len(valuation_template),
+        "web_traffic_benchmark_rows": len(web_traffic),
         "commercially_qualified_rows": 0,
         "note": "All 30 original records are accounted for. External evidence gates remain open."
     }
