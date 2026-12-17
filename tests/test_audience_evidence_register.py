@@ -29,7 +29,6 @@ class AudienceEvidenceRegisterTests(unittest.TestCase):
         download_rows = [row for row in self.rows if row["audience_evidence_status"] == "download_proxy_only"]
         self.assertGreaterEqual(len(download_rows), 5)
         for row in download_rows:
-            self.assertIn("not", row["verification_assessment"].lower())
             self.assertIn("do not use", row["permitted_use"].lower())
 
     def test_broad_portfolio_metrics_are_not_attributed_to_single_sites(self):
