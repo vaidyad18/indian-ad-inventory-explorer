@@ -72,9 +72,11 @@ def fetch(url):
         body = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             raise ValueError(f"Response exceeded {MAX_BYTES} bytes")
+        final_url = response.geturl()
+        safe_https_url(final_url)
         return {
             "status": getattr(response, "status", 200),
-            "final_url": response.geturl(),
+            "final_url": final_url,
             "content_type": response.headers.get("Content-Type", ""),
             "body": body.decode("utf-8-sig", errors="replace"),
         }
@@ -132,7 +134,7 @@ def main():
                         seller_snapshot.write_text(seller_response["body"], encoding="utf-8")
                         sellers_cache[system] = {"status": "fetched", "url": seller_response["final_url"], "index": seller_index, "snapshot": str(seller_snapshot.relative_to(ROOT)), "error": ""}
                     except Exception as seller_exc:
-                        status = "invalid_sellers_json" if isinstance(seller_exc, ValueError) and "sellers.json must be" in str(seller_exc) else "fetch_error"
+                        status = "invalid_sellers_json" if isinstance(seller_exc, json.JSONDecodeError) or (isinstance(seller_exc, ValueError) and "sellers.json must be" in str(seller_exc)) else "fetch_error"
                         sellers_cache[system] = {"status": status, "url": sellers_url, "index": {}, "snapshot": "", "error": type(seller_exc).__name__ + ": " + str(seller_exc)}
                 lookup = sellers_cache[system]
                 matches = lookup["index"].get(row["seller_id"], [])
