@@ -40,6 +40,18 @@ jobs:
       - name: Build consolidated buyer dashboard
         run: python scripts/build_phase3_dashboard.py
 
+      - name: Run evidence scoring model
+        run: python scripts/score_phase3_evidence.py
+
+      - name: Run quote comparison CLI
+        run: python scripts/compare_publisher_quotes.py
+
+      - name: Run buyer offer evaluation CLI
+        run: python scripts/evaluate_publisher_offers.py
+
+      - name: Run inventory valuation CLI
+        run: python scripts/calculate_inventory_valuation.py
+
       - name: Run calculator unit tests
         run: python -m unittest discover -s tests -v
 
@@ -52,4 +64,9 @@ jobs:
             data/phase3_validation_summary.json
             data/phase3_dashboard_summary.json
             research/PHASE3_BUYER_DASHBOARD.md
+            data/phase3_evidence_scores.csv
+            research/phase3_evidence_scoring_report.md
+            data/phase3_quote_comparison_results.csv
+            data/phase3_buyer_evaluation_results.csv
+            data/phase3_inventory_valuation_results.csv
           if-no-files-found: warn
