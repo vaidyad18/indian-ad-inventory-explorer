@@ -1,20 +1,16 @@
 name: Phase 3 validation
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "data/**"
-      - "scripts/**"
-      - "tests/**"
-      - ".github/workflows/phase3-validation.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "data/**"
-      - "scripts/**"
+      - "app/**"
+      - "data/source_inventory.csv"
+      - "data/normalized_inventory.csv"
+      - "data/phase2_inventory_review.csv"
+      - "data/phase3_audience_evidence_register.csv"
+      - "scripts/validate_phase3.py"
       - "tests/**"
       - ".github/workflows/phase3-validation.yml"
   workflow_dispatch:
