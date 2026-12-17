@@ -225,6 +225,7 @@ def main():
             snapshot = SNAPSHOTS / f"{safe_host}_app-ads.txt"
             snapshot.write_text(response["body"], encoding="utf-8")
             parsed = annotate_duplicate_declarations(parse_app_ads_txt(response["body"]))
+            metadata = parse_metadata_directives(response["body"])
             endpoints.append({
                 **base,
                 "final_url": response["final_url"],
@@ -233,6 +234,8 @@ def main():
                 "content_type": response["content_type"],
                 "line_count": len(response["body"].splitlines()),
                 "seller_declaration_count": len(parsed),
+                "metadata_directive_count": len(metadata),
+                "unknown_metadata_directive_count": sum(not x["recognized"] for x in metadata),
                 "direct_count": sum(x["relationship"] == "DIRECT" for x in parsed),
                 "reseller_count": sum(x["relationship"] == "RESELLER" for x in parsed),
                 "exact_duplicate_declaration_rows": sum(x["is_exact_duplicate_declaration"] for x in parsed),
