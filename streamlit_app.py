@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import subprocess
@@ -25,30 +26,29 @@ NAVY = "#15283F"
 MUTED = "#66758A"
 
 
+SOURCE_INPUTS = [
+    ROOT / "data" / "source_inventory.csv",
+    ROOT / "data" / "normalized_inventory.csv",
+    ROOT / "data" / "phase2_inventory_review.csv",
+    ROOT / "data" / "audience_evidence_register.csv",
+    ROOT / "data" / "final_decision_register.csv",
+]
+
+
+def source_fingerprint() -> str:
+    """Hash builder and source contents so Streamlit cache invalidates on deploy."""
+    digest = hashlib.sha256()
+    for path in [BUILDER, *SOURCE_INPUTS]:
+        if not path.exists():
+            st.error(f"Required explorer input is missing: {path.relative_to(ROOT)}")
+            st.stop()
+        digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def ensure_data() -> None:
-    """Rebuild generated data when absent or older than any builder input."""
-    source_inputs = [
-        ROOT / "data" / "source_inventory.csv",
-        ROOT / "data" / "normalized_inventory.csv",
-        ROOT / "data" / "phase2_inventory_review.csv",
-        ROOT / "data" / "audience_evidence_register.csv",
-        ROOT / "data" / "final_decision_register.csv",
-    ]
-    required_files = [BUILDER, *source_inputs]
-    missing_inputs = [path for path in required_files if not path.exists()]
-    if missing_inputs:
-        st.error("The explorer dataset cannot be built because required source files are missing.")
-        st.code("\\n".join(str(path.relative_to(ROOT)) for path in missing_inputs))
-        st.stop()
-
-    newest_input_mtime = max(path.stat().st_mtime_ns for path in required_files)
-    needs_rebuild = (
-        not DATA_PATH.exists()
-        or DATA_PATH.stat().st_mtime_ns < newest_input_mtime
-    )
-    if not needs_rebuild:
-        return
-
+    """Always rebuild the small derived inventory on a cache miss."""
     result = subprocess.run(
         [sys.executable, str(BUILDER)],
         cwd=ROOT,

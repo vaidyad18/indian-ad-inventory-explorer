@@ -1,4 +1,0 @@
-property,environment,app_identifier,developer_domain,requested_url,checked_at_utc,final_url,http_status,content_type,line_count,seller_declaration_count,direct_count,reseller_count,snapshot_file,status,error
-JioHotstar,Android mobile,in.startv.hotstar,hotstar.com,https://www.hotstar.com/app-ads.txt,2026-12-16T19:23:14.813845+00:00,https://www.hotstar.com/app-ads.txt,200,text/plain,1234,1077,319,758,data\supply_chain_audit\app_ads_snapshots\www.hotstar.com_app-ads.txt,fetched,
-ZEE5,Android mobile,com.graymatrix.did,zee5.com,https://www.zee5.com/app-ads.txt,2026-12-16T19:23:14.813845+00:00,,,,,,,,,fetch_error,HTTPError: HTTP Error 403: Forbidden
-Aaj Tak News - AajTak Live TV,Android mobile,com.aajtak.tv,aajtak.in,https://www.aajtak.in/app-ads.txt,2026-12-16T19:23:14.813845+00:00,https://www.aajtak.in/app-ads.txt,200,text/plain;charset=UTF-8,1392,662,116,546,data\supply_chain_audit\app_ads_snapshots\www.aajtak.in_app-ads.txt,fetched,
