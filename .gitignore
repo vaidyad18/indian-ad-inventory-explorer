@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Generated explorer dataset
+data/explorer_inventory.csv
+
+# Local secrets and environment
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
