@@ -26,9 +26,29 @@ MUTED = "#66758A"
 
 
 def ensure_data() -> None:
-    """Build the committed-source-derived explorer CSV on first run if absent."""
-    if DATA_PATH.exists():
+    """Rebuild generated data when absent or older than any builder input."""
+    source_inputs = [
+        ROOT / "data" / "source_inventory.csv",
+        ROOT / "data" / "normalized_inventory.csv",
+        ROOT / "data" / "phase2_inventory_review.csv",
+        ROOT / "data" / "audience_evidence_register.csv",
+        ROOT / "data" / "final_decision_register.csv",
+    ]
+    required_files = [BUILDER, *source_inputs]
+    missing_inputs = [path for path in required_files if not path.exists()]
+    if missing_inputs:
+        st.error("The explorer dataset cannot be built because required source files are missing.")
+        st.code("\\n".join(str(path.relative_to(ROOT)) for path in missing_inputs))
+        st.stop()
+
+    newest_input_mtime = max(path.stat().st_mtime_ns for path in required_files)
+    needs_rebuild = (
+        not DATA_PATH.exists()
+        or DATA_PATH.stat().st_mtime_ns < newest_input_mtime
+    )
+    if not needs_rebuild:
         return
+
     result = subprocess.run(
         [sys.executable, str(BUILDER)],
         cwd=ROOT,
