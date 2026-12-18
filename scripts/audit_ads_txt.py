@@ -3,7 +3,7 @@
 
 This is a point-in-time technical check, not proof of bid-request routing, ownership,
 traffic quality, India targeting or commercial authorization for a particular deal.
-Only endpoints explicitly listed in data/phase3_evidence_tracker.csv are fetched.
+Only endpoints explicitly listed in data/evidence_tracker.csv are fetched.
 """
 import csv
 import json
@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-TRACKER = ROOT / "data" / "phase3_evidence_tracker.csv"
+TRACKER = ROOT / "data" / "evidence_tracker.csv"
 OUT_DIR = ROOT / "data" / "supply_chain_audit"
 SNAPSHOT_DIR = OUT_DIR / "snapshots"
 USER_AGENT = "IndianAdInventoryExplorer-Research/1.0 (+https://github.com/vaidyad18/indian-ad-inventory-explorer)"

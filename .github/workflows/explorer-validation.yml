@@ -8,7 +8,7 @@ on:
       - main
     paths:
       - "streamlit_app.py"
-      - "scripts/build_explorer_data.py"
+      - "scripts/**"
       - "data/source_inventory.csv"
       - "data/normalized_inventory.csv"
       - "data/phase2_inventory_review.csv"
@@ -41,7 +41,7 @@ jobs:
       - name: Run complete unit suite
         run: python -m unittest discover -s tests -v
       - name: Check Streamlit app syntax
-        run: python -m py_compile streamlit_app.py scripts/build_explorer_data.py
+        run: python -m py_compile streamlit_app.py scripts/*.py
       - name: Smoke test Streamlit startup
         run: |
           streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
