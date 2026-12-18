@@ -18,7 +18,7 @@ st.set_page_config(
     page_title="SpendOptix | Indian Ad Inventory Explorer",
     page_icon="📡",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 NAVY = "#15283F"
@@ -391,13 +391,25 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
         )
         return
 
-    st.markdown("#### Matching inventory")
-    sort_columns = [c for c in frame.columns if c not in {"_property_id", "_metro_reach", "Property", "Environment", "Platform", "Media type", "Content category", "Languages", "Status", "Type"}]
-    sort_col = st.selectbox("Sort results by", sort_columns, index=sort_columns.index("Filtered reach"))
-    direction = st.radio("Order", ["Descending", "Ascending"], horizontal=True)
-    frame = frame.sort_values(sort_col, ascending=(direction == "Ascending"), kind="stable").reset_index(drop=True)
+    st.markdown("### Inventory")
+    st.caption("Select a row to inspect its audience profile, pricing assumptions and evidence.")
+    controls = st.columns([2.2, 1.1, 1, 1.1])
+    with controls[0]:
+        query = st.text_input("Search properties", placeholder="Search by publisher or property name", label_visibility="collapsed")
+    if query.strip():
+        searchable = frame[["Property", "Platform", "Environment", "Content category"]].fillna("").astype(str).agg(" ".join, axis=1)
+        frame = frame[searchable.str.contains(query.strip(), case=False, regex=False)].copy()
+    with controls[1]:
+        sort_columns = ["Filtered reach", "CPM (₹)", "Floor CPM (₹)", "Property"]
+        sort_col = st.selectbox("Sort by", sort_columns, index=0, label_visibility="collapsed")
+    with controls[2]:
+        direction = st.selectbox("Order", ["Highest first", "Lowest first"], label_visibility="collapsed")
+    with controls[3]:
+        show_all = st.toggle("All fields", value=False, help="Show audience and source columns in the table.")
+    frame = frame.sort_values(sort_col, ascending=(direction == "Lowest first"), kind="stable").reset_index(drop=True)
 
-    display_columns = [c for c in frame.columns if not c.startswith("_")]
+    compact_columns = ["Property", "Platform", "Environment", "Media type", "CPM (₹)", "Floor CPM (₹)", "Filtered reach", "Status"]
+    display_columns = [c for c in frame.columns if not c.startswith("_")] if show_all else compact_columns
     display = frame[display_columns].copy()
     event = st.dataframe(
         display,
@@ -417,7 +429,11 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
     )
 
     csv_bytes = display.to_csv(index=False).encode("utf-8")
-    st.download_button("Export current results (CSV)", csv_bytes, "inventory-explorer-results.csv", "text/csv")
+    export_col, hint_col = st.columns([1, 4])
+    with export_col:
+        st.download_button("Download CSV", csv_bytes, "inventory-explorer-results.csv", "text/csv", use_container_width=True)
+    with hint_col:
+        st.caption(f"Showing {len(frame)} matching properties. The compact table keeps key buying fields visible; switch on All fields for the complete dataset.")
 
     selected_rows = getattr(getattr(event, "selection", None), "rows", [])
     if selected_rows:
@@ -433,18 +449,23 @@ def main() -> None:
     st.markdown("""
     <style>
     :root { --ink:#172536; --muted:#718096; --line:#e8edf2; --surface:#ffffff; --soft:#f7f9fb; }
-    .stApp { background:#fbfcfd; color:var(--ink); }
-    .block-container { max-width:1440px; padding-top:2rem; padding-bottom:3rem; }
+    .stApp { background:#ffffff; color:var(--ink); }
+    .block-container { max-width:1320px; padding-top:2.6rem; padding-bottom:4rem; padding-left:3rem; padding-right:3rem; }
+    [data-testid="stMainBlockContainer"] > div { gap:1.35rem; }
+    div[data-testid="stVerticalBlock"] > div { gap:.85rem; }
     h1,h2,h3 { letter-spacing:-.035em; color:#172536; }
     h1 { font-size:1.85rem !important; font-weight:650 !important; }
     h2 { font-size:1.3rem !important; font-weight:620 !important; }
     h3 { font-size:1.05rem !important; font-weight:620 !important; }
-    [data-testid="stMetric"] { background:#fff; border:1px solid var(--line); padding:14px 16px; border-radius:12px; }
+    [data-testid="stMetric"] { background:#fff; border:1px solid var(--line); padding:18px 20px; border-radius:10px; box-shadow:0 1px 2px rgba(20,35,50,.025); }
     [data-testid="stMetricLabel"] { color:#718096; font-size:.78rem; }
     [data-testid="stMetricValue"] { color:#172536; font-size:1.45rem; }
     [data-testid="stVerticalBlockBorderWrapper"] { border-color:var(--line) !important; border-radius:12px !important; }
     div[data-testid="stExpander"] { background:#fff; border:1px solid var(--line); border-radius:12px; }
-    .stButton > button, .stDownloadButton > button { border-radius:8px; min-height:2.45rem; font-weight:550; }
+    .stButton > button, .stDownloadButton > button { border-radius:7px; min-height:2.65rem; font-weight:550; }
+    [data-testid="stForm"] { border:0; padding:0; }
+    [data-testid="stExpander"] summary { font-weight:600; }
+    .stMarkdown p { line-height:1.55; }
     .stTextInput input, .stSelectbox [data-baseweb="select"], .stMultiSelect [data-baseweb="select"] { border-radius:8px; }
     [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
     small, .stCaption { color:var(--muted) !important; }
@@ -453,17 +474,17 @@ def main() -> None:
     """, unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="padding:4px 0 18px;border-bottom:1px solid #e8edf2;margin-bottom:18px">
-          <div style="font-size:11px;letter-spacing:1.5px;color:#718096;font-weight:650">SPENDOPTIX / INVENTORY</div>
-          <div style="font-size:30px;line-height:1.2;font-weight:680;letter-spacing:-1.1px;color:#172536;margin-top:7px">Indian Ad Inventory Explorer</div>
-          <div style="font-size:14px;color:#718096;margin-top:7px">Explore OTT, CTV, app and web inventory with transparent audience and pricing estimates.</div>
+        <div style="padding:8px 0 24px;border-bottom:1px solid #e9edf1;margin-bottom:8px">
+          <div style="font-size:11px;letter-spacing:1.4px;color:#8290a0;font-weight:650">SPENDOPTIX · MEDIA PLANNING</div>
+          <div style="font-size:32px;line-height:1.22;font-weight:650;letter-spacing:-1.2px;color:#182433;margin-top:9px">Indian Ad Inventory Explorer</div>
+          <div style="font-size:14px;color:#718096;margin-top:9px;max-width:720px">Find the right OTT, CTV, app and web inventory. Compare audience fit, estimated reach and pricing in one place.</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
     st.caption(
-        f"{len(inventory)} canonical properties from 30 source rows. "
-        f"{int((inventory['included_by_default']=='Yes').sum())} planner candidates are shown by default; excluded or unresolved items remain inspectable."
+        f"{len(inventory)} properties · 30 original source rows · "
+        f"{int((inventory['included_by_default']=='Yes').sum())} default planner candidates"
     )
 
     all_values = {
@@ -539,7 +560,7 @@ def main() -> None:
         }
         st.rerun()
 
-    with st.expander("Filters", expanded=False):
+    with st.expander("Refine inventory", expanded=False):
         with st.form("inventory_filters", border=True):
             st.markdown("**Inventory filters**")
             row1 = st.columns(4)
@@ -608,11 +629,12 @@ def main() -> None:
         avg_cpm = avg_floor = 0
         total_reach = 0
 
+    st.markdown("### At a glance")
     summary = st.columns(4)
-    summary[0].metric("True match count", len(filtered))
+    summary[0].metric("Matching properties", len(filtered))
     summary[1].metric("Average source CPM", format_inr(avg_cpm))
-    summary[2].metric("Average estimated floor", format_inr(avg_floor))
-    summary[3].metric("Combined filtered reach", format_number(total_reach))
+    summary[2].metric("Estimated floor CPM", format_inr(avg_floor))
+    summary[3].metric("Combined modeled reach", format_number(total_reach))
     st.caption("Combined reach is a simple sum across properties and may include cross-property/device overlap. It is not deduplicated.")
 
     tags = active_filter_summary(filters)
@@ -625,8 +647,9 @@ def main() -> None:
     render_results(filtered, filters)
 
     st.markdown("---")
-    st.subheader("Planner tools")
-    budget_col, shortlist_col = st.columns(2)
+    st.markdown("### Planning tools")
+    st.caption("Turn your inventory shortlist into a simple campaign estimate.")
+    budget_col, shortlist_col = st.columns([1, 1.4], gap="large")
     with budget_col:
         st.markdown("**Budget / impression estimate**")
         budget = st.number_input("Campaign budget (₹)", min_value=0, value=500000, step=50000)
