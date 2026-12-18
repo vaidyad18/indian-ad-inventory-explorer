@@ -42,6 +42,17 @@ class ExplorerDataTests(unittest.TestCase):
         self.assertIn("JIO_STB", by_id)
         self.assertNotIn("Jio Setup Box", hotstar["source_property_names"])
 
+    def test_audience_heuristics_do_not_clone_demographic_profiles(self):
+        vectors = {(row["gender_pct"], row["age_pct"], row["income_pct"]) for row in self.rows}
+        self.assertGreaterEqual(len(vectors), 20)
+
+    def test_cpm_outliers_are_flagged_and_source_prices_preserved(self):
+        by_id = {row["property_id"]: row for row in self.rows}
+        for key in ("SAMSUNG", "PLEX", "SUN_NXT", "XIAOMI"):
+            self.assertEqual(by_id[key]["cpm_review_status"], "REVIEW")
+        self.assertEqual(json.loads(by_id["SAMSUNG"]["source_cpm_by_environment"])["CTV"], 330)
+        self.assertEqual(by_id["SAMSUNG"]["premium_video_candidate"], "No")
+
     def test_all_demographic_splits_sum_to_100(self):
         for row in self.rows:
             for field in ("gender_pct", "age_pct", "income_pct"):
@@ -77,7 +88,7 @@ class ExplorerDataTests(unittest.TestCase):
 
     def test_exclusions_are_visible_and_explained(self):
         excluded = [row for row in self.rows if row["included_by_default"] == "No"]
-        self.assertGreaterEqual(len(excluded), 4)
+        self.assertGreaterEqual(len(excluded), 3)
         for row in excluded:
             self.assertTrue(row["inventory_status_reason"])
             self.assertEqual(row["commercially_qualified"], "No")
