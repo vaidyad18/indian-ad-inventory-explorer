@@ -63,7 +63,7 @@ def ensure_data() -> None:
 
 
 @st.cache_data(show_spinner=False)
-def load_inventory() -> pd.DataFrame:
+def load_inventory(input_fingerprint: str) -> pd.DataFrame:
     ensure_data()
     frame = pd.read_csv(DATA_PATH, keep_default_na=False)
     numeric = [
