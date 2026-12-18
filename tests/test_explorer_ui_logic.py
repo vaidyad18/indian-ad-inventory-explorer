@@ -94,8 +94,21 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
         self.assertTrue((matches["floor_cpm_inr"].astype(float) < 250).all())
 
     def test_ctv_only_reach_uses_ctv_monthly_users(self):
-        filters = self.filters(environments=["CTV"])
-        self.assertEqual(streamlit_app.reach_estimates(self.record, filters)["base_users"], 35000000)
+        filters = self.filters(environments=["CTV"], geographies=[])
+        reach = streamlit_app.reach_estimates(self.record, filters)
+        self.assertEqual(reach["base_users"], 35000000)
+        self.assertEqual(reach["india_filtered"], 35000000)
+        self.assertEqual(streamlit_app.base_users(self.record, ["OTT"]), 350000000)
+        self.assertEqual(streamlit_app.base_users(self.record, ["OTT", "CTV"]), 350000000)
+
+    def test_campaign_brief_parser_normalises_en_dash_age_range(self):
+        parsed = streamlit_app.parse_campaign_brief(
+            "Reach women aged 25–34 in metro cities, Hindi and English, premium video, under ₹250 CPM"
+        )
+        self.assertEqual(parsed["age"], ["25-34"])
+        self.assertEqual(parsed["gender"], ["Female"])
+        self.assertEqual(parsed["languages"], ["Hindi", "English"])
+        self.assertEqual(parsed["floor_range"], (0, 250))
 
     def test_assignment_brief_keeps_source_cpm_distinct_from_floor_cpm(self):
         filters = self.filters(environments=["OTT", "CTV"])
