@@ -133,8 +133,8 @@ def methods_for(profile, phase2, audience, has_verified_media):
 def main():
     source = read_csv(DATA / "source_inventory.csv")
     phase2 = {r["source_row_number"]: r for r in read_csv(DATA / "phase2_inventory_review.csv")}
-    audience = {r["source_row_number"]: r for r in read_csv(DATA / "phase3_audience_evidence_register.csv")}
-    decisions = {r["source_row_number"]: r for r in read_csv(DATA / "phase3_final_decision_register.csv")}
+    audience = {r["source_row_number"]: r for r in read_csv(DATA / "audience_evidence_register.csv")}
+    decisions = {r["source_row_number"]: r for r in read_csv(DATA / "final_decision_register.csv")}
     groups = defaultdict(list)
     for number, row in enumerate(source, start=1):
         raw_type = row["type"].strip()
