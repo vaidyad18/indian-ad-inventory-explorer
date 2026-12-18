@@ -1,0 +1,4 @@
+property,environment,app_identifier,developer_domain,developer_domain_evidence,app_ads_url,identity_status,notes
+JioHotstar,Android mobile,in.startv.hotstar,hotstar.com,Google Play India developer website,https://www.hotstar.com/app-ads.txt,android_identity_verified,"CTV bundle remains unverified; endpoint body was not exposed in prior web retrieval"
+ZEE5,Android mobile,com.graymatrix.did,zee5.com,Google Play India developer website,https://www.zee5.com/app-ads.txt,android_identity_verified,"CTV bundle remains unverified; endpoint requires direct fetch"
+Aaj Tak News - AajTak Live TV,Android mobile,com.aajtak.tv,aajtak.in,Google Play India developer website,https://www.aajtak.in/app-ads.txt,android_identity_verified,"Keep separate from Aaj Tak website inventory and other similarly named apps"
