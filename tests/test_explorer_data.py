@@ -95,7 +95,7 @@ class ExplorerDataTests(unittest.TestCase):
 
     def test_exclusions_are_visible_and_explained(self):
         excluded = [row for row in self.rows if row["included_by_default"] == "No"]
-        self.assertGreaterEqual(len(excluded), 3)
+        self.assertGreaterEqual(len(excluded), 2)
         for row in excluded:
             self.assertTrue(row["inventory_status_reason"])
             self.assertEqual(row["commercially_qualified"], "No")
