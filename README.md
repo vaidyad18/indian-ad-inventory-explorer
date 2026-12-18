@@ -42,8 +42,11 @@ Source CPMs are indicative inputs, not negotiated publisher quotes. An estimated
 ## Project structure
 
 - `streamlit_app.py`: Streamlit application.
-- `data/`: source inventory, normalized dataset and supporting evidence used by the app/build process.
-- `scripts/build_explorer_data.py`: generates the explorer dataset.
+- `data/`: original source inventory, normalized inputs, evidence registers and dated supply-chain audit outputs.
+- `scripts/build_explorer_data.py`: generates the canonical explorer dataset.
+- `scripts/audit_ads_txt.py`, `scripts/audit_app_ads.py` and `scripts/audit_schain.py`: reproducible public-file and buyer-supplied bidstream audit utilities.
+- `research/`: dated research notes, methodology and limitations.
+- `evidence/`: guide to the supporting supply-chain evidence archive.
 - `requirements.txt`: runtime dependencies.
 - `.streamlit/config.toml`: Streamlit configuration.
 - `.github/workflows/`: automated validation workflows.
@@ -57,4 +60,4 @@ Install dependencies, then run:
 python -m unittest discover -s tests -v
 ```
 
-For submission context, scope, AI-use disclosure and known limitations, see [SUBMISSION.md](SUBMISSION.md).
+For submission context, scope, AI-use disclosure and known limitations, see [SUBMISSION.md](SUBMISSION.md). Windows users can also start the app with `run_windows.bat`; macOS/Linux users can use `./run_unix.sh`.

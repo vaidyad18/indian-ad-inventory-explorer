@@ -28,6 +28,10 @@ It provides combined filters, match counts, average CPM, numeric sorting, proper
 
 This is a research-backed planning prototype, not a verified publisher rate card or activation platform. Several audience and reach fields are estimates. Cross-property reach is not deduplicated. Source CPMs are indicative, and floor CPMs are modeled planning references. Publisher confirmation, negotiated quotes, guaranteed delivery and live OpenRTB supply-path evidence remain outside the verified scope. No property should be interpreted as commercially approved solely because it appears in a filtered result.
 
+## Supporting repository contents
+
+The repository retains the original 30-row source file, normalized inputs, evidence registers, dated supply-chain audit outputs, research notes, reproducible audit scripts and regression tests. These materials are included to make the assumptions and evidence trail reviewable, not to imply that every property has passed commercial or bidstream validation. See [evidence/README.md](evidence/README.md) for the evidence archive guide.
+
 ## AI-use disclosure
 
 AI tools were used to assist with coding, debugging, structuring research, reviewing data-quality issues, drafting documentation and refining the interface. The implementation, source distinctions, assumptions and limitations were reviewed during development. Estimated values are identified as estimates rather than represented as verified publisher facts.
