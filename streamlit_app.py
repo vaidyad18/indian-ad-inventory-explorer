@@ -531,7 +531,7 @@ def parse_campaign_brief(text: str) -> dict:
 
 
 def main() -> None:
-    inventory = load_inventory()
+    inventory = load_inventory(source_fingerprint())
 
     st.markdown("""
     <style>
