@@ -105,6 +105,8 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
     def test_active_filter_summary_hides_default_floor_range(self):
         filters = self.filters()
         filters["floor_range"] = (0, 300)
+        filters["environments"] = []
+        filters["geographies"] = []
         self.assertEqual(streamlit_app.active_filter_summary(filters, (0, 300)), [])
 
     def test_active_filter_summary_shows_a_changed_floor_range(self):

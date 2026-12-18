@@ -247,7 +247,7 @@ def property_matches(record: pd.Series, filters: dict, include_excluded: bool) -
     return True
 
 
-def active_filter_summary(filters: dict, default_floor_range: tuple[int, int]) -> list[str]:
+def active_filter_summary(filters: dict) -> list[str]:
     labels = []
     for key, label in [
         ("platforms", "Platform"), ("media_types", "Media"),
@@ -259,8 +259,7 @@ def active_filter_summary(filters: dict, default_floor_range: tuple[int, int]) -
         if filters[key]:
             labels.extend(f"{label}: {v}" for v in filters[key])
     low, high = filters["floor_range"]
-    if (low, high) != default_floor_range:
-        labels.append(f"Floor CPM: ₹{low}–₹{high}")
+    labels.append(f"Floor CPM: ₹{low}–₹{high}")
     if filters["premium_video_only"]:
         labels.append("Premium-video candidate")
     return labels
@@ -741,7 +740,7 @@ def main() -> None:
     summary[3].metric("Combined modeled reach", format_number(total_reach))
     st.caption("Combined reach is a simple sum across properties and may include cross-property/device overlap. It is not deduplicated. Average source CPM excludes rows flagged REVIEW; their original rates remain visible in the inventory and detail views.")
 
-    tags = active_filter_summary(filters, (0, max_floor))
+    tags = active_filter_summary(filters)
     if tags:
         st.markdown("**Active filters**")
         st.write(" · ".join(tags))
