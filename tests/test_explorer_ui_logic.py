@@ -101,6 +101,18 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
         self.assertEqual(streamlit_app.base_users(self.record, ["OTT"]), 350000000)
         self.assertEqual(streamlit_app.base_users(self.record, ["OTT", "CTV"]), 350000000)
 
+
+    def test_active_filter_summary_hides_default_floor_range(self):
+        filters = self.filters()
+        filters["floor_range"] = (0, 300)
+        filters["environments"] = []
+        filters["geographies"] = []
+        self.assertEqual(streamlit_app.active_filter_summary(filters, (0, 300)), [])
+
+    def test_active_filter_summary_shows_a_changed_floor_range(self):
+        filters = self.filters(floor_range=(0, 250))
+        self.assertIn("Floor CPM: ₹0–₹250", streamlit_app.active_filter_summary(filters, (0, 300)))
+
     def test_campaign_brief_parser_normalises_en_dash_age_range(self):
         parsed = streamlit_app.parse_campaign_brief(
             "Reach women aged 25–34 in metro cities, Hindi and English, premium video, under ₹250 CPM"
