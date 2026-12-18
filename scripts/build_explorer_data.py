@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""Build the deduplicated, transparent inventory dataset used by Streamlit.
-
-The four input fields are preserved. Derived audience profiles are explicit
-heuristics, not measured demographic facts. See EXPLORER_METHODS.md.
-"""
 import csv
 import json
 from collections import defaultdict
