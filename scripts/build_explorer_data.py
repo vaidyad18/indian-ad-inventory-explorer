@@ -62,7 +62,7 @@ P = {
  "coolita": dict(categories=["Entertainment","Music"], languages=["English","Hindi"], platforms=["CTV/Smart TV","Android"], media=["Video"], env=["CTV"], metro=.24, region="national", gender=[60,35,5], age=[15,25,24,20,16], income=[18,23,29,19,11], floor=.60, affinities=["FAST-channel viewers","Movie buffs"], premium=False, exclude=True, exclude_reason="Public listing highlights non-India regions; India availability and audience are unproven."),
  "browsehere": dict(categories=["Utilities"], languages=["English","Hindi"], platforms=["CTV/Smart TV","Android"], media=[], env=["CTV"], metro=.25, region="national", gender=[65,30,5], age=[15,25,24,20,16], income=[18,23,29,19,11], floor=.60, affinities=["Smart-TV users","Browser users"], premium=False, exclude=True, exclude_reason="Browser utility with ad-blocking functionality, not a publisher inventory property."),
  "tcl": dict(categories=["Entertainment","Kids","News","Music"], languages=["English","Hindi"], platforms=["CTV/Smart TV","Android"], media=["Video"], env=["CTV"], metro=.31, region="national", gender=[53,42,5], age=[18,30,24,18,10], income=[18,24,30,18,10], floor=.62, affinities=["FAST-channel viewers","Family viewers","Movie buffs"], premium=False),
- "jio_stb": dict(categories=["Utilities"], languages=["Hindi","English"], platforms=["CTV/Smart TV"], media=[], env=["CTV"], metro=.35, region="national", gender=[55,40,5], age=[17,29,25,18,11], income=[15,22,31,21,11], floor=.60, affinities=["Set-top-box households","Live-TV viewers"], premium=False, exclude=True, exclude_reason="Device/distribution layer, not an independently identified publisher or sellable inventory owner."),
+ "jio_stb": dict(categories=["Utilities"], languages=["Hindi","English"], platforms=["CTV/Smart TV"], media=[], env=["CTV"], metro=.35, region="national", gender=[55,40,5], age=[17,29,25,18,11], income=[15,22,31,21,11], floor=.60, affinities=["Set-top-box households","Live-TV viewers"], premium=False),
  "xiaomi": dict(categories=["Entertainment","News","Music","Regional"], languages=["Hindi","English","Tamil","Telugu","Kannada","Malayalam"], platforms=["CTV/Smart TV","Android"], media=["Video"], env=["CTV"], metro=.32, region="south", gender=[55,40,5], age=[19,31,23,17,10], income=[15,23,31,20,11], floor=.62, affinities=["FAST-channel viewers","Smart-TV users","News followers"], premium=False),
  "samsung": dict(categories=["Entertainment","News","Sports","Kids","Music","Lifestyle"], languages=["English","Hindi","Tamil","Telugu","Kannada","Malayalam","Bengali"], platforms=["CTV/Smart TV"], media=["Video","Display"], env=["CTV"], metro=.46, region="national", gender=[53,42,5], age=[18,29,24,18,11], income=[22,28,27,15,8], floor=.80, affinities=["Smart-TV households","Sports fans","Movie buffs","News followers"], premium=True),
  "movieark": dict(categories=["Entertainment"], languages=["Hindi","English"], platforms=["CTV/Smart TV","Android"], media=["Video"], env=["CTV"], metro=.28, region="national", gender=[57,38,5], age=[22,32,22,15,9], income=[13,21,32,22,12], floor=.62, affinities=["Movie buffs","Live-TV viewers"], premium=False),
@@ -100,7 +100,11 @@ def distribute(weights):
 
 
 def audience_profile(categories, environments, salt):
-    """Category/device heuristic. Outputs are modeled priors, not measured audiences."""
+    """Category/device planning heuristic with stable property-specific variation.
+
+    These are modeled priors, not measured publisher audience data. The property
+    key only seeds small deterministic variation; it is not a demographic claim.
+    """
     cats = set(categories)
     video = bool({"OTT", "CTV"} & set(environments))
     gender = [48, 47, 5] if video else [57, 39, 4]
@@ -114,11 +118,19 @@ def audience_profile(categories, environments, salt):
         age, income = [28, 34, 19, 11, 8], [10, 18, 31, 25, 16]
     elif "Regional" in cats and "Entertainment" not in cats:
         income = [11, 20, 31, 24, 14]
-    for vector, span in ((gender, 2), (age, 3), (income, 2)):
-        delta = (salt % (2 * span + 1)) - span
-        vector[0] += delta
-        vector[1] -= delta
+    for dimension, vector in enumerate((gender, age, income)):
+        offsets = [((salt * (i + 5) + dimension * 19 + i * i * 7) % 13) - 6 for i in range(len(vector))]
+        adjusted = [max(1, value + offset) for value, offset in zip(vector, offsets)]
+        if dimension == 0:
+            adjusted[-1] = max(1, vector[-1] + offsets[-1] // 3)
+        if dimension == 1:
+            adjusted[-1] = max(1, vector[-1] + offsets[-1] // 2)
+        vector[:] = adjusted
     return distribute(gender), distribute(age), distribute(income)
+
+
+def stable_profile_seed(property_key):
+    return sum((index + 1) * ord(char) for index, char in enumerate(property_key))
 
 def build_state_shares(languages):
     # Language-led state weighting, then a cautious 0.75 India coverage envelope.
@@ -184,12 +196,26 @@ def main():
             "audience":audience[str(number)], "decision":decisions[str(number)],
         })
 
+    # Environment-level indicative CPM benchmark, excluding screened outliers.
+    # Used only to estimate planning floors when a source rate is flagged.
+    env_cpm_values = defaultdict(list)
+    for group_key, group_records in groups.items():
+        for item in group_records:
+            cpm_value = int(item["source"]["cpm_inr"])
+            if cpm_value < 240:
+                env_cpm_values[item["env"]].append(cpm_value)
+    env_cpm_benchmarks = {
+        env: sorted(values)[len(values) // 2] if len(values) % 2 else
+             (sorted(values)[len(values)//2 - 1] + sorted(values)[len(values)//2]) / 2
+        for env, values in env_cpm_values.items() if values
+    }
+
     result=[]
     for index,(key,records) in enumerate(groups.items(), start=1):
         if key not in P:
             raise ValueError(f"No explicit audience heuristic profile for {key}")
         p=P[key]
-        gender_values, age_values, income_values = audience_profile(p["categories"], p["env"], index)
+        gender_values, age_values, income_values = audience_profile(p["categories"], p["env"], stable_profile_seed(key))
         p = {**p, "gender": gender_values, "age": age_values, "income": income_values}
         for field in ("gender","age","income"):
             labels={"gender":GENDER_LABELS,"age":AGE_LABELS,"income":INCOME_LABELS}[field]
@@ -218,7 +244,13 @@ def main():
         base_cpm=min(source_cpm.values()) if source_cpm else 0
         outlier_envs = [env for env, cpm in source_cpm.items() if cpm >= 240]
         cpm_review = "REVIEW" if outlier_envs else "Within screening range"
-        floor_by_env={env:min(source_cpm[env], max(1, int(source_cpm[env] * (0.70 if source_cpm[env] >= 240 else p["floor"])))) for env in source_cpm}
+        floor_by_env={}
+        for env, source_rate in source_cpm.items():
+            if source_rate >= 240:
+                benchmark = env_cpm_benchmarks.get(env, source_rate * 0.70)
+                floor_by_env[env] = max(1, int(min(source_rate, benchmark) * p["floor"]))
+            else:
+                floor_by_env[env] = max(1, int(source_rate * p["floor"]))
         premium_rule = bool(p["media"] and "Video" in p["media"] and ({"OTT", "CTV"} & set(envs)) and ({"Entertainment", "Sports", "Kids", "Regional"} & set(p["categories"])) and not outlier_envs)
         floor=min(floor_by_env.values()) if floor_by_env else 0
         state_shares=build_state_shares(p["languages"])
@@ -232,6 +264,8 @@ def main():
         excluded=bool(p.get("exclude",False))
         inventory_status="Excluded from planner by default" if excluded else ("Ad-format evidence found; commercial qualification open" if known_media else "Conditional; India supply or ad formats require verification")
         rows_note=[]
+        if outlier_envs:
+            rows_note.append("CPM review: original source rate is retained for transparency but excluded from aggregate average CPM. Estimated floor is based on the non-outlier median for the same environment multiplied by this property's planning factor; this is a scenario, not a verified quote.")
         if len(records)>1: rows_note.append("Merged duplicate brand/environment source rows; original rows retained below.")
         if any(r["audience"]["audience_evidence_status"] in {"download_proxy_only","unverified_source_claim","conflicting_publisher_reporting","identity_unresolved","aggregator_overlap_unquantified"} for r in records):
             rows_note.append("Supplied monthly users are not consistently verified India MAU; interpret reach as a planning scenario.")

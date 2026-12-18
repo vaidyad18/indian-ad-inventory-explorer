@@ -107,10 +107,12 @@ def selected_environment_values(record: pd.Series, active_environments: list[str
 
 
 def base_users(record: pd.Series, environments: list[str]) -> int:
-    values, _ = selected_environment_values(record, environments)
-    # A brand appearing in multiple environments is not additive. Use the largest
-    # relevant environment input, and expose each source value in the detail view.
-    return max(values["users"].values(), default=0)
+    users_by_environment = parse_json(record.get("monthly_users_by_environment"))
+    selected = list(environments) if environments else list(users_by_environment.keys())
+    # Never fall back to another environment when a specific environment was selected.
+    # OTT and CTV are overlapping distribution surfaces, so multi-select uses max, not sum.
+    selected_values = [int(users_by_environment[env]) for env in selected if env in users_by_environment]
+    return max(selected_values, default=0)
 
 
 def active_cpm(record: pd.Series, environments: list[str]) -> float:
@@ -278,6 +280,7 @@ def make_result(record: pd.Series, filters: dict) -> dict:
         "Value income %": income.get("Value (under ₹15,000)", 0),
         "Status": record["inventory_status"],
         "CPM review": record.get("cpm_review_status", "Not screened"),
+        "_exclude_from_cpm_average": record.get("cpm_review_status") == "REVIEW",
         "India reach": reach["india_filtered"],
         "Filtered reach": reach["current_filtered"],
         "Metro reach (Top 8)": sum(reach["metro_reach"].values()),
@@ -332,6 +335,8 @@ def render_property_detail(record: pd.Series, filters: dict) -> None:
             st.warning(record["inventory_status_reason"])
         if record["premium_video_candidate"] == "Yes":
             st.info("Premium-video candidate: this is a planning classification, not an independent quality or viewability certification.")
+        if record.get("cpm_review_status") == "REVIEW":
+            st.warning("CPM REVIEW: original source rate is shown for transparency but excluded from the aggregate average. The estimated floor uses the non-outlier median for this environment and the property's planning factor.")
         st.markdown("**Source CPM by environment**")
         source_cpms = parse_json(record["source_cpm_by_environment"])
         floor_cpms = parse_json(record["floor_cpm_by_environment"])
@@ -473,7 +478,7 @@ def render_results(records: pd.DataFrame, filters: dict, all_records: pd.DataFra
 
 def parse_campaign_brief(text: str) -> dict:
     """Deterministic parser for common campaign-brief language."""
-    value = text.lower()
+    value = text.lower().replace("–", "-").replace("—", "-")
     parsed = {}
     if any(token in value for token in ("women", "female")):
         parsed["gender"] = ["Female"]
@@ -699,7 +704,8 @@ def main() -> None:
     results = [make_result(row, filters) for _, row in filtered.iterrows()]
     result_frame = pd.DataFrame(results)
     if not result_frame.empty:
-        avg_cpm = float(result_frame["CPM (₹)"].mean())
+        qualified_rate_rows = result_frame[~result_frame["_exclude_from_cpm_average"]]
+        avg_cpm = float(qualified_rate_rows["CPM (₹)"].mean()) if not qualified_rate_rows.empty else 0.0
         total_reach = int(result_frame["Filtered reach"].sum())
         avg_floor = float(result_frame["Floor CPM (₹)"].mean())
     else:
@@ -712,7 +718,7 @@ def main() -> None:
     summary[1].metric("Average source CPM", format_inr(avg_cpm))
     summary[2].metric("Estimated floor CPM", format_inr(avg_floor))
     summary[3].metric("Combined modeled reach", format_number(total_reach))
-    st.caption("Combined reach is a simple sum across properties and may include cross-property/device overlap. It is not deduplicated.")
+    st.caption("Combined reach is a simple sum across properties and may include cross-property/device overlap. It is not deduplicated. Average source CPM excludes rows flagged REVIEW; their original rates remain visible in the inventory and detail views.")
 
     tags = active_filter_summary(filters)
     if tags:

@@ -40,18 +40,25 @@ class ExplorerDataTests(unittest.TestCase):
         self.assertIn("ZEE5", by_id)
         self.assertIn("JIOTV_PLUS", by_id)
         self.assertIn("JIO_STB", by_id)
+        self.assertEqual(by_id["JIO_STB"]["included_by_default"], "Yes")
         self.assertNotIn("Jio Setup Box", hotstar["source_property_names"])
 
     def test_audience_heuristics_do_not_clone_demographic_profiles(self):
-        vectors = {(row["gender_pct"], row["age_pct"], row["income_pct"]) for row in self.rows}
-        self.assertGreaterEqual(len(vectors), 20)
+        for field in ("gender_pct", "age_pct", "income_pct"):
+            vectors = {row[field] for row in self.rows}
+            self.assertGreaterEqual(len(vectors), 22, field)
 
     def test_cpm_outliers_are_flagged_and_source_prices_preserved(self):
         by_id = {row["property_id"]: row for row in self.rows}
         for key in ("SAMSUNG", "PLEX", "SUN_NXT", "XIAOMI"):
             self.assertEqual(by_id[key]["cpm_review_status"], "REVIEW")
+            self.assertTrue(row_note := by_id[key]["planning_notes"])
+            self.assertIn("excluded from aggregate average CPM", row_note)
         self.assertEqual(json.loads(by_id["SAMSUNG"]["source_cpm_by_environment"])["CTV"], 330)
         self.assertEqual(by_id["SAMSUNG"]["premium_video_candidate"], "No")
+        ctv_benchmark = sorted([220, 220, 165, 165, 220, 235])[3]
+        self.assertLess(json.loads(by_id["SAMSUNG"]["floor_cpm_by_environment"])["CTV"], int(330 * .70))
+        self.assertLessEqual(json.loads(by_id["SAMSUNG"]["floor_cpm_by_environment"])["CTV"], int(ctv_benchmark * .80))
 
     def test_all_demographic_splits_sum_to_100(self):
         for row in self.rows:
