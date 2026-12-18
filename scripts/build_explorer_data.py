@@ -1,5 +1,6 @@
 import csv
 import json
+import hashlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -46,8 +47,9 @@ METRO_BASE = {
     "national": [18, 17, 12, 12, 11, 11, 9, 10],
 }
 
-# Explicit per-property priors. Each demographic vector sums to 100.
-# They are differentiated by content proposition and are always labelled estimated.
+# Category/device defaults seed the reproducible demographic model. These are
+# not publisher-level measurements; stable property-key variation prevents the
+# same generic vector from being copied across unrelated properties.
 P = {
  "jio": dict(categories=["Entertainment","Sports","Kids","News","Music","Regional"], languages=["Hindi","English","Tamil","Telugu","Kannada","Malayalam","Bengali","Marathi","Gujarati","Punjabi","Odia"], platforms=["Android","iOS","Web","CTV/Smart TV"], media=["Video","Display"], env=["OTT","CTV"], metro=.43, region="national", gender=[48,47,5], age=[22,34,22,14,8], income=[17,25,31,18,9], floor=.70, affinities=["Cricket fans","Movie buffs","Young parents","Music listeners"], premium=True),
  "dramabox": dict(categories=["Entertainment"], languages=["Hindi","English"], platforms=["Android","iOS"], media=["Video"], env=["OTT"], metro=.35, region="north", gender=[42,53,5], age=[35,38,16,8,3], income=[8,16,32,27,17], floor=.62, affinities=["Short-drama viewers","Romance fans","Mobile-first viewers"], premium=False),
@@ -119,18 +121,13 @@ def audience_profile(categories, environments, salt):
     elif "Regional" in cats and "Entertainment" not in cats:
         income = [11, 20, 31, 24, 14]
     for dimension, vector in enumerate((gender, age, income)):
-        offsets = [((salt * (i + 5) + dimension * 19 + i * i * 7) % 13) - 6 for i in range(len(vector))]
-        adjusted = [max(1, value + offset) for value, offset in zip(vector, offsets)]
-        if dimension == 0:
-            adjusted[-1] = max(1, vector[-1] + offsets[-1] // 3)
-        if dimension == 1:
-            adjusted[-1] = max(1, vector[-1] + offsets[-1] // 2)
-        vector[:] = adjusted
+        offsets = [((salt[(dimension * 7 + i * 3) % len(salt)] + i * 11 + dimension * 17) % 19) - 9 for i in range(len(vector))]
+        vector[:] = [max(1, value + offset) for value, offset in zip(vector, offsets)]
     return distribute(gender), distribute(age), distribute(income)
 
 
 def stable_profile_seed(property_key):
-    return sum((index + 1) * ord(char) for index, char in enumerate(property_key))
+    return hashlib.sha256(property_key.encode("utf-8")).digest()
 
 def build_state_shares(languages):
     # Language-led state weighting, then a cautious 0.75 India coverage envelope.
