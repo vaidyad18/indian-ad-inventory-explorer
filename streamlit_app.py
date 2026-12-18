@@ -220,6 +220,8 @@ def property_matches(record: pd.Series, filters: dict, include_excluded: bool) -
             return False
     if filters["premium_video_only"] and record.get("premium_video_candidate") != "Yes":
         return False
+    if not filters.get("include_cpm_review", True) and record.get("cpm_review_status") == "REVIEW":
+        return False
     return True
 
 
@@ -275,6 +277,10 @@ def make_result(record: pd.Series, filters: dict) -> dict:
         "Lower-middle income %": income.get("Lower-Middle (₹15,000-29,999)", 0),
         "Value income %": income.get("Value (under ₹15,000)", 0),
         "Status": record["inventory_status"],
+        "CPM review": record.get("cpm_review_status", "Not screened"),
+        "India reach": reach["india_filtered"],
+        "Filtered reach": reach["current_filtered"],
+        "Metro reach (Top 8)": sum(reach["metro_reach"].values()),
         "_property_id": record["property_id"],
         "_metro_reach": reach["metro_reach"],
     }
@@ -381,14 +387,24 @@ def render_property_detail(record: pd.Series, filters: dict) -> None:
     st.caption("Commercial qualification is separate from profile completeness. This property is not approved for activation unless its publisher, audience, terms, supply path and delivery evidence are validated.")
 
 
-def render_results(records: pd.DataFrame, filters: dict) -> None:
+def render_results(records: pd.DataFrame, filters: dict, all_records: pd.DataFrame | None = None) -> None:
     result_rows = [make_result(row, filters) for _, row in records.iterrows()]
     frame = pd.DataFrame(result_rows)
     if frame.empty:
-        st.warning(
-            "No inventory matches every active filter. Try loosening the geography, "
-            "language, audience segment or floor-CPM ceiling first."
-        )
+        st.warning("No inventory matches this combination. Try the suggestions below.")
+        diagnostic_source = all_records if all_records is not None else records
+        diagnostics = []
+        for label, key in [("Geography", "geographies"), ("Language", "languages"), ("Gender", "gender"), ("Age", "age"), ("Income", "income"), ("Environment", "environments"), ("Media type", "media_types"), ("Content category", "categories"), ("Affinity", "affinities")]:
+            if filters.get(key):
+                trial = {**filters, key: []}
+                count = sum(property_matches(row, trial, False) for _, row in diagnostic_source.iterrows())
+                diagnostics.append((count, label))
+        if diagnostics:
+            best_count, best_label = max(diagnostics)
+            if best_count:
+                st.info(f"Relax **{best_label}** first. That change alone restores {best_count} matching properties.")
+            else:
+                st.caption("Try raising the floor-CPM ceiling or including CPM-review candidates.")
         return
 
     st.markdown("### Inventory")
@@ -399,8 +415,11 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
     if query.strip():
         searchable = frame[["Property", "Platform", "Environment", "Content category"]].fillna("").astype(str).agg(" ".join, axis=1)
         frame = frame[searchable.str.contains(query.strip(), case=False, regex=False)].copy()
+    if frame.empty:
+        st.info("No properties match that search. Try a shorter publisher or property name.")
+        return
     with controls[1]:
-        sort_columns = ["Filtered reach", "CPM (₹)", "Floor CPM (₹)", "Property"]
+        sort_columns = ["Filtered reach", "India reach", "Metro reach (Top 8)", "CPM (₹)", "Floor CPM (₹)", "Input users", "Top 8 metro %", "Male %", "Female %", "Unknown %", "Age 18-24 %", "Age 25-34 %", "Age 35-44 %", "Age 45-54 %", "Age 55+ %", "Premium income %", "Upper-middle income %", "Middle income %", "Lower-middle income %", "Value income %", "Property"]
         sort_col = st.selectbox("Sort by", sort_columns, index=0, label_visibility="collapsed")
     with controls[2]:
         direction = st.selectbox("Order", ["Highest first", "Lowest first"], label_visibility="collapsed")
@@ -408,7 +427,7 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
         show_all = st.toggle("All fields", value=False, help="Show audience and source columns in the table.")
     frame = frame.sort_values(sort_col, ascending=(direction == "Lowest first"), kind="stable").reset_index(drop=True)
 
-    compact_columns = ["Property", "Platform", "Environment", "Media type", "CPM (₹)", "Floor CPM (₹)", "Filtered reach", "Status"]
+    compact_columns = ["Property", "Platform", "Environment", "Media type", "CPM (₹)", "Floor CPM (₹)", "India reach", "Filtered reach", "Status"]
     display_columns = [c for c in frame.columns if not c.startswith("_")] if show_all else compact_columns
     display = frame[display_columns].copy()
     event = st.dataframe(
@@ -435,12 +454,55 @@ def render_results(records: pd.DataFrame, filters: dict) -> None:
     with hint_col:
         st.caption(f"Showing {len(frame)} matching properties. The compact table keeps key buying fields visible; switch on All fields for the complete dataset.")
 
+    metro_totals = {}
+    for metro in frame["_metro_reach"]:
+        for name, value in metro.items():
+            metro_totals[name] = metro_totals.get(name, 0) + int(value)
+    if metro_totals:
+        st.markdown("**Estimated reach by metro across matching properties**")
+        st.caption("Simple sum, not deduplicated across publishers or devices.")
+        st.bar_chart(pd.DataFrame.from_dict(metro_totals, orient="index", columns=["Modeled monthly reach"]).sort_values("Modeled monthly reach", ascending=False))
+
     selected_rows = getattr(getattr(event, "selection", None), "rows", [])
     if selected_rows:
         selected = frame.iloc[int(selected_rows[0])]
         match = records[records["property_id"] == selected["_property_id"]]
         if not match.empty:
             render_property_detail(match.iloc[0], filters)
+
+
+def parse_campaign_brief(text: str) -> dict:
+    """Deterministic parser for common campaign-brief language."""
+    value = text.lower()
+    parsed = {}
+    if any(token in value for token in ("women", "female")):
+        parsed["gender"] = ["Female"]
+    elif any(token in value for token in ("men", "male")):
+        parsed["gender"] = ["Male"]
+    for band in ("18-24", "25-34", "35-44", "45-54", "55+"):
+        if band in value or band.replace("-", " to ") in value:
+            parsed["age"] = [band]
+            break
+    languages = [lang for lang in ["Hindi", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi", "Odia"] if lang.lower() in value]
+    if languages:
+        parsed["languages"] = languages
+    if "metro" in value:
+        parsed["geographies"] = ["Top 8 metros"]
+    elif "pan india" in value or "national" in value:
+        parsed["geographies"] = ["National"]
+    if "video" in value:
+        parsed["media_types"] = ["Video"]
+    if "ott" in value:
+        parsed["environments"] = ["OTT"]
+    if "ctv" in value or "connected tv" in value:
+        parsed["environments"] = list(dict.fromkeys(parsed.get("environments", []) + ["CTV"]))
+    if "premium" in value and "video" in value:
+        parsed["premium_video_only"] = True
+    import re
+    match = re.search(r"(?:under|below|less than|up to)\s*₹?\s*(\d{2,4})", value)
+    if match:
+        parsed["floor_range"] = (0, int(match.group(1)))
+    return parsed
 
 
 def main() -> None:
@@ -504,7 +566,7 @@ def main() -> None:
         "filter_platforms": [], "filter_media": [], "filter_environments": [],
         "filter_geographies": [], "filter_categories": [], "filter_languages": [],
         "filter_gender": [], "filter_age": [], "filter_income": [], "filter_affinities": [],
-        "filter_floor": (0, max_floor), "filter_premium": False, "filter_excluded": False,
+        "filter_floor": (0, max_floor), "filter_premium": False, "filter_excluded": False, "filter_cpm_review": True,
     }
     for key, value in default_values.items():
         if key not in st.session_state:
@@ -514,10 +576,22 @@ def main() -> None:
             "platforms": [], "media_types": [], "environments": [],
             "geographies": [], "categories": [], "languages": [],
             "gender": [], "age": [], "income": [], "affinities": [],
-            "floor_range": (0, max_floor), "premium_video_only": False,
+            "floor_range": (0, max_floor), "premium_video_only": False, "include_cpm_review": True,
         }
     if "shortlist" not in st.session_state:
         st.session_state.shortlist = []
+
+    with st.expander("Paste a campaign brief", expanded=False):
+        brief_text = st.text_area("Campaign brief", placeholder="Example: Reach women aged 25-34 in metro cities, Hindi and English, premium video, under ₹250 CPM.", height=90)
+        if st.button("Suggest filters from brief", type="primary", disabled=not brief_text.strip()):
+            suggested = parse_campaign_brief(brief_text)
+            key_map = {"gender":"filter_gender", "age":"filter_age", "languages":"filter_languages", "geographies":"filter_geographies", "media_types":"filter_media", "environments":"filter_environments", "floor_range":"filter_floor", "premium_video_only":"filter_premium"}
+            for field, key in key_map.items():
+                if field in suggested:
+                    st.session_state[key] = suggested[field]
+            st.session_state.active_filters = {**st.session_state.active_filters, **suggested}
+            st.success("Suggested filters applied. Review them under Refine inventory.")
+            st.rerun()
 
     top_a, top_b = st.columns([1, 3])
     with top_a:
@@ -525,7 +599,7 @@ def main() -> None:
             presets = {
                 "filter_platforms": [],
                 "filter_media": ["Video"],
-                "filter_environments": ["OTT", "CTV", "App"],
+                "filter_environments": [],
                 "filter_geographies": ["Top 8 metros"],
                 "filter_categories": [],
                 "filter_languages": ["Hindi", "English"],
@@ -536,18 +610,19 @@ def main() -> None:
                 "filter_floor": (0, min(250, max_floor)),
                 "filter_premium": True,
                 "filter_excluded": False,
+                "filter_cpm_review": False,
             }
             for key, value in presets.items():
                 st.session_state[key] = value
             st.session_state.active_filters = {
-                "platforms": [], "media_types": ["Video"], "environments": ["OTT","CTV","App"],
+                "platforms": [], "media_types": ["Video"], "environments": [],
                 "geographies": ["Top 8 metros"], "categories": [], "languages": ["Hindi","English"],
                 "gender": ["Female"], "age": ["25-34"], "income": [], "affinities": [],
-                "floor_range": (0, min(250, max_floor)), "premium_video_only": True,
+                "floor_range": (0, min(250, max_floor)), "premium_video_only": True, "include_cpm_review": False,
             }
             st.rerun()
     with top_b:
-        st.caption('Preset: women aged 25–34 in the Top 8 metros, Hindi OR English, premium-video candidates, and estimated floor CPM below ₹250, as specified in the evaluation scenario.')
+        st.caption('Preset: women aged 25–34 in the Top 8 metros, Hindi OR English, premium-video candidates, and estimated floor CPM below ₹250. No extra environment restriction is applied.')
 
     if st.button("Clear all filters", use_container_width=False):
         for key, value in default_values.items():
@@ -560,7 +635,7 @@ def main() -> None:
         }
         st.rerun()
 
-    with st.expander("Refine inventory", expanded=False):
+    with st.expander("Refine inventory", expanded=True):
         with st.form("inventory_filters", border=True):
             st.markdown("**Inventory filters**")
             row1 = st.columns(4)
@@ -595,6 +670,7 @@ def main() -> None:
                 st.checkbox("Premium-video candidates only", key="filter_premium")
             with options[1]:
                 st.checkbox("Include excluded / unresolved properties", key="filter_excluded")
+            st.checkbox("Include CPM-review candidates", key="filter_cpm_review", help="Source CPMs are retained but flagged for verification.")
             submitted = st.form_submit_button("Apply filters", type="primary", use_container_width=True)
     
     if submitted:
@@ -611,6 +687,7 @@ def main() -> None:
             "affinities": st.session_state.filter_affinities,
             "floor_range": st.session_state.filter_floor,
             "premium_video_only": st.session_state.filter_premium,
+            "include_cpm_review": st.session_state.filter_cpm_review,
         }
 
     filters = st.session_state.active_filters
@@ -644,7 +721,7 @@ def main() -> None:
     else:
         st.caption("No active filters. Showing the default planner inventory.")
 
-    render_results(filtered, filters)
+    render_results(filtered, filters, inventory)
 
     st.markdown("---")
     st.markdown("### Planning tools")

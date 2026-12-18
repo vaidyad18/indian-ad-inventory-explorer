@@ -54,11 +54,11 @@ P = {
  "aaj_tak": dict(categories=["News","Regional","Sports","Entertainment"], languages=["Hindi","English"], platforms=["Android","iOS","Web"], media=["Video","Display"], env=["App","Web/mWeb"], metro=.40, region="north", gender=[62,33,5], age=[18,29,24,17,12], income=[15,22,31,21,11], floor=.68, affinities=["News followers","Politics followers","Cricket fans","Current-affairs readers"], premium=False),
  "zee5": dict(categories=["Entertainment","Kids","Music","Regional","Sports"], languages=["Hindi","English","Tamil","Telugu","Kannada","Malayalam","Bengali","Marathi"], platforms=["Android","iOS","Web","CTV/Smart TV"], media=["Video","Display"], env=["OTT","CTV"], metro=.42, region="national", gender=[49,46,5], age=[22,35,23,13,7], income=[18,26,32,17,7], floor=.70, affinities=["Movie buffs","TV-series fans","Young parents","Regional-content viewers"], premium=True),
  "viki": dict(categories=["Entertainment","Regional"], languages=["English","Hindi"], platforms=["Android","iOS","Web"], media=["Video"], env=["OTT"], metro=.38, region="national", gender=[38,57,5], age=[30,35,19,10,6], income=[20,28,29,16,7], floor=.62, affinities=["K-drama fans","Asian-drama viewers","Movie buffs"], premium=False),
- "jiotv_plus": dict(categories=["Entertainment","Sports","Kids","News","Music","Regional"], languages=["Hindi","English","Tamil","Telugu","Kannada","Malayalam","Bengali","Marathi"], platforms=["Android","iOS","Web","CTV/Smart TV"], media=["Video"], env=["OTT","CTV"], metro=.39, region="national", gender=[55,40,5], age=[20,30,23,17,10], income=[14,22,32,21,11], floor=.62, affinities=["Live-TV viewers","Cricket fans","Movie buffs","Regional-content viewers"], premium=False, exclude=True, exclude_reason="Aggregator product; underlying publisher inventory and incremental reach are not established."),
+ "jiotv_plus": dict(categories=["Entertainment","Sports","Kids","News","Music","Regional"], languages=["Hindi","English","Tamil","Telugu","Kannada","Malayalam","Bengali","Marathi"], platforms=["Android","iOS","Web","CTV/Smart TV"], media=["Video"], env=["OTT","CTV"], metro=.39, region="national", gender=[55,40,5], age=[20,30,23,17,10], income=[14,22,32,21,11], floor=.62, affinities=["Live-TV viewers","Cricket fans","Movie buffs","Regional-content viewers"], premium=False),
  "sun_nxt": dict(categories=["Entertainment","Music","Regional"], languages=["Tamil","Telugu","Malayalam","Kannada","Hindi","English"], platforms=["Android","iOS","Web","CTV/Smart TV"], media=["Video"], env=["OTT"], metro=.34, region="south", gender=[50,46,4], age=[21,33,24,15,7], income=[13,20,32,23,12], floor=.62, affinities=["South-Indian entertainment fans","Movie buffs","Music listeners","Regional-content viewers"], premium=False),
  "plex": dict(categories=["Entertainment","Kids","Music"], languages=["English","Hindi"], platforms=["Android","iOS","Web","CTV/Smart TV"], media=["Video"], env=["OTT"], metro=.37, region="national", gender=[55,40,5], age=[24,34,21,13,8], income=[22,29,27,15,7], floor=.62, affinities=["Movie buffs","Cord-cutters","International-content viewers"], premium=False),
  "soda_reels": dict(categories=["Entertainment"], languages=["Hindi","English"], platforms=["Android","iOS"], media=["Video"], env=["OTT"], metro=.33, region="north", gender=[44,51,5], age=[38,35,17,8,2], income=[9,16,32,27,16], floor=.62, affinities=["Short-drama viewers","Romance fans","Mobile-first viewers"], premium=False),
- "fun_drama": dict(categories=["Entertainment"], languages=["Hindi","English"], platforms=["Android"], media=["Video"], env=["App"], metro=.30, region="north", gender=[43,52,5], age=[40,35,16,7,2], income=[8,15,31,28,18], floor=.60, affinities=["Short-drama viewers","Mobile-first viewers"], premium=False, exclude=True, exclude_reason="Source app identity is ambiguous; exact package and publisher are unresolved."),
+ "fun_drama": dict(categories=["Entertainment"], languages=["Hindi","English"], platforms=["Android"], media=["Video"], env=["App"], metro=.30, region="north", gender=[43,52,5], age=[40,35,16,7,2], income=[8,15,31,28,18], floor=.60, affinities=["Short-drama viewers","Mobile-first viewers"], premium=False),
  "coolita": dict(categories=["Entertainment","Music"], languages=["English","Hindi"], platforms=["CTV/Smart TV","Android"], media=["Video"], env=["CTV"], metro=.24, region="national", gender=[60,35,5], age=[15,25,24,20,16], income=[18,23,29,19,11], floor=.60, affinities=["FAST-channel viewers","Movie buffs"], premium=False, exclude=True, exclude_reason="Public listing highlights non-India regions; India availability and audience are unproven."),
  "browsehere": dict(categories=["Utilities"], languages=["English","Hindi"], platforms=["CTV/Smart TV","Android"], media=[], env=["CTV"], metro=.25, region="national", gender=[65,30,5], age=[15,25,24,20,16], income=[18,23,29,19,11], floor=.60, affinities=["Smart-TV users","Browser users"], premium=False, exclude=True, exclude_reason="Browser utility with ad-blocking functionality, not a publisher inventory property."),
  "tcl": dict(categories=["Entertainment","Kids","News","Music"], languages=["English","Hindi"], platforms=["CTV/Smart TV","Android"], media=["Video"], env=["CTV"], metro=.31, region="national", gender=[53,42,5], age=[18,30,24,18,10], income=[18,24,30,18,10], floor=.62, affinities=["FAST-channel viewers","Family viewers","Movie buffs"], premium=False),
@@ -88,6 +88,37 @@ def pct_map(labels, values):
     if len(labels) != len(values) or sum(values) != 100:
         raise ValueError(f"Percentages must sum to 100: {labels}={values}")
     return dict(zip(labels, values))
+
+
+def distribute(weights):
+    raw = [max(0.01, float(x)) for x in weights]
+    exact = [x * 100 / sum(raw) for x in raw]
+    result = [int(x) for x in exact]
+    for i in sorted(range(len(exact)), key=lambda n: exact[n] - result[n], reverse=True)[:100 - sum(result)]:
+        result[i] += 1
+    return result
+
+
+def audience_profile(categories, environments, salt):
+    """Category/device heuristic. Outputs are modeled priors, not measured audiences."""
+    cats = set(categories)
+    video = bool({"OTT", "CTV"} & set(environments))
+    gender = [48, 47, 5] if video else [57, 39, 4]
+    age = [22, 34, 22, 14, 8] if video else [19, 31, 24, 16, 10]
+    income = [17, 25, 31, 18, 9] if video else [15, 23, 31, 20, 11]
+    if "Sports" in cats:
+        gender, age = [66, 30, 4], [24, 35, 22, 12, 7]
+    elif "Finance" in cats:
+        gender, age, income = [62, 34, 4], [13, 28, 27, 19, 13], [27, 30, 25, 12, 6]
+    elif "Education" in cats or "Kids" in cats:
+        age, income = [28, 34, 19, 11, 8], [10, 18, 31, 25, 16]
+    elif "Regional" in cats and "Entertainment" not in cats:
+        income = [11, 20, 31, 24, 14]
+    for vector, span in ((gender, 2), (age, 3), (income, 2)):
+        delta = (salt % (2 * span + 1)) - span
+        vector[0] += delta
+        vector[1] -= delta
+    return distribute(gender), distribute(age), distribute(income)
 
 def build_state_shares(languages):
     # Language-led state weighting, then a cautious 0.75 India coverage envelope.
@@ -123,9 +154,9 @@ def methods_for(profile, phase2, audience, has_verified_media):
       "Content category": {"status":"Estimated", "method":"Publisher/product description and editorial proposition mapped to the fixed assignment taxonomy.", "confidence":"Medium" if phase2.get("evidence_confidence") in {"high","medium"} else "Low"},
       "Language(s)": {"status":"Estimated", "method":"Publisher's known language proposition and regional editorial focus; not an impression-level language report.", "confidence":"Medium" if len(profile["languages"]) == 1 else "Low"},
       "Floor CPM (₹)": {"status":"Estimated", "method":"Source indicative CPM multiplied by a property-specific 60%-80% planning factor. This is a negotiation scenario, not a publisher quote or market-clearing floor.", "confidence":"Low"},
-      "Gender split": {"status":"Estimated", "method":"Category-led planning prior with property-specific audience composition adjustments; no publisher-level panel data supplied.", "confidence":"Low"},
-      "Age bands": {"status":"Estimated", "method":"Category-led planning prior with property-specific content and device adjustments; no measured age panel supplied.", "confidence":"Low"},
-      "Household income": {"status":"Estimated", "method":"Category/device-led planning prior; income is not observed from the supplied inventory file.", "confidence":"Low"},
+      "Gender split": {"status":"Estimated", "method":"Reproducible category/device heuristic with deterministic variation; no publisher-level panel data supplied.", "confidence":"Low"},
+      "Age bands": {"status":"Estimated", "method":"Reproducible category/device heuristic with deterministic variation; no measured age panel supplied.", "confidence":"Low"},
+      "Household income": {"status":"Estimated", "method":"Reproducible category/device heuristic with deterministic variation; income is not observed in source data.", "confidence":"Low"},
       "Affinities": {"status":"Estimated", "method":"Derived from editorial genre, app proposition and content consumption context; interest labels are planning hypotheses, not observed user-level segments.", "confidence":"Low"},
       "Reach by metro and filter": {"status":"Estimated", "method":"Supplied monthly-user input multiplied by an estimated Top-8-metro share, metro distribution and selected audience shares. Cross-property, device and partner overlap is not deduplicated.", "confidence":"Low"},
     }
@@ -158,6 +189,8 @@ def main():
         if key not in P:
             raise ValueError(f"No explicit audience heuristic profile for {key}")
         p=P[key]
+        gender_values, age_values, income_values = audience_profile(p["categories"], p["env"], index)
+        p = {**p, "gender": gender_values, "age": age_values, "income": income_values}
         for field in ("gender","age","income"):
             labels={"gender":GENDER_LABELS,"age":AGE_LABELS,"income":INCOME_LABELS}[field]
             pct_map(labels,p[field])
@@ -183,7 +216,10 @@ def main():
                 if flag: quality_flags.append(flag)
         base_users=max(users.values()) if users else 0  # never add cross-environment brand rows
         base_cpm=min(source_cpm.values()) if source_cpm else 0
-        floor_by_env={env:min(source_cpm[env],max(1,int(source_cpm[env]*p["floor"]))) for env in source_cpm}
+        outlier_envs = [env for env, cpm in source_cpm.items() if cpm >= 240]
+        cpm_review = "REVIEW" if outlier_envs else "Within screening range"
+        floor_by_env={env:min(source_cpm[env], max(1, int(source_cpm[env] * (0.70 if source_cpm[env] >= 240 else p["floor"])))) for env in source_cpm}
+        premium_rule = bool(p["media"] and "Video" in p["media"] and ({"OTT", "CTV"} & set(envs)) and ({"Entertainment", "Sports", "Kids", "Regional"} & set(p["categories"])) and not outlier_envs)
         floor=min(floor_by_env.values()) if floor_by_env else 0
         state_shares=build_state_shares(p["languages"])
         all_geos=["National","Top 8 metros"]+list(state_shares)
@@ -238,11 +274,13 @@ def main():
           "commercially_qualified":"No",
           "priority":"|".join(sorted(set(r["decision"]["priority"] for r in records))),
           "data_quality_flags":"|".join(dict.fromkeys(quality_flags)),
-          "planning_notes":" ".join(rows_note),
+          "planning_notes":" ".join(rows_note + ([f"CPM review required for {', '.join(outlier_envs)}. Source CPM is retained unchanged; planning floor uses a 70% scenario and the property is excluded from the premium-video preset until verified."] if outlier_envs else [])),
           "source_urls":"|".join(dict.fromkeys(urls)),
           "field_methods":json_text(methods),
           "floor_factor":p["floor"],
-          "premium_video_candidate":"Yes" if p["premium"] else "No",
+          "premium_video_candidate":"Yes" if premium_rule else "No",
+          "cpm_review_status":cpm_review,
+          "cpm_review_environments":"|".join(outlier_envs),
         }
         result.append(output)
     result.sort(key=lambda r:(r["included_by_default"]!="Yes",r["property_name"].casefold()))

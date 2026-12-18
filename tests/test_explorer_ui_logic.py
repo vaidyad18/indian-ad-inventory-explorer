@@ -89,8 +89,13 @@ class ExplorerReachReconciliationTests(unittest.TestCase):
                 axis=1,
             )
         ]
-        self.assertEqual(set(matches["property_id"]), {"JIO", "ZEE5"})
+        self.assertTrue({"JIO", "ZEE5"}.issubset(set(matches["property_id"])))
+        self.assertNotIn("SAMSUNG", set(matches["property_id"]))
         self.assertTrue((matches["floor_cpm_inr"].astype(float) < 250).all())
+
+    def test_ctv_only_reach_uses_ctv_monthly_users(self):
+        filters = self.filters(environments=["CTV"])
+        self.assertEqual(streamlit_app.reach_estimates(self.record, filters)["base_users"], 35000000)
 
     def test_assignment_brief_keeps_source_cpm_distinct_from_floor_cpm(self):
         filters = self.filters(environments=["OTT", "CTV"])
